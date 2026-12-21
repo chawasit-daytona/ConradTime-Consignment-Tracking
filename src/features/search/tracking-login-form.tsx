@@ -10,7 +10,7 @@ import { demoScenarios, isDemoMode } from '@/data'
 import type { SessionNotice } from '@/hooks/use-tracking-session'
 import { defineCopy, StableText } from '@/lib/i18n'
 import { readOtpLink } from '@/lib/otp-email'
-import { TRACKING_CODE_FORMAT } from '@/lib/tracking-code'
+import { readTrackLink, TRACKING_CODE_FORMAT } from '@/lib/tracking-code'
 import type { CodeRequest, DemoScenario } from '@/types/tracking'
 import { OtpDialog } from './otp-dialog'
 import { SampleInfo } from './sample-info'
@@ -50,7 +50,9 @@ interface TrackingLoginFormProps {
  * alike whether or not the job exists, so codes cannot be probed; only
  * code + OTP together sign in. The email's button links here with both codes
  * after "#": the dialog opens with them filled in, and they leave the address
- * bar at once.
+ * bar at once. The QR on the consignment agreement links here with the
+ * tracking code alone (#track=): it is filled in and leaves the address bar
+ * the same way, and nothing is sent until the button is pressed.
  */
 export function TrackingLoginForm({ requestCode, signIn, notice, onHelp }: TrackingLoginFormProps) {
   const [code, setCode] = useState('')
@@ -63,11 +65,14 @@ export function TrackingLoginForm({ requestCode, signIn, notice, onHelp }: Track
 
   useEffect(() => {
     const linked = readOtpLink(location.hash)
-    if (!linked) return
+    const trackingCode = linked?.trackingCode ?? readTrackLink(location.hash)
+    if (!trackingCode) return
     // Out of the address bar and this history entry before anything else.
     navigate({ pathname: location.pathname, hash: '' }, { replace: true })
-    setCode(linked.trackingCode)
+    setCode(trackingCode)
     setInvalid(false)
+    // The tracking code alone (the agreement's QR) only fills the field in.
+    if (!linked) return
     setLinkedCode(linked.code)
     setCodeFor(linked.trackingCode)
   }, [location.hash, location.pathname, navigate])
