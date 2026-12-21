@@ -1,0 +1,254 @@
+@import 'tailwindcss';
+
+/*
+ * Conrad Time Brand Manual 2024, in shadcn/ui token names so blocks from
+ * https://blocks.so (bg-primary, text-muted-foreground, border-border, ...)
+ * follow the brand without per-component colors.
+ *
+ * Identity colors: navy #0f1c32 (PANTONE 540 C), gold gradient #9d7b5c →
+ * #e3d4b0 (PANTONE 2318 C → 468 C), accents sand #d1bdac (4755 C) and
+ * bronze #846649 (2319 C). Gold #9d7b5c is under 4.5:1 on white, so small
+ * text uses bronze and gold stays for rules, icons and large type.
+ */
+:root {
+  --background: #ffffff;
+  --foreground: #0f1c32;
+  --card: #ffffff;
+  --card-foreground: #0f1c32;
+  --popover: #ffffff;
+  --popover-foreground: #0f1c32;
+
+  --primary: #0f1c32;
+  --primary-foreground: #ffffff;
+  --secondary: #eef0f3;
+  --secondary-foreground: #0f1c32;
+  --muted: #f2f2f1;
+  --muted-foreground: #5b6474;
+  --accent: #f4eee8;
+  --accent-foreground: #846649;
+  --destructive: #a8352f;
+  --success: #3e7356;
+
+  --border: #e4e1dc;
+  --input: #d6d0c8;
+  --ring: #9d7b5c;
+
+  --navy: #0f1c32;
+  --navy-deep: #091222;
+  --navy-soft: #1f2d45;
+  --gold: #9d7b5c;
+  --gold-light: #e3d4b0;
+  --sand: #d1bdac;
+  --bronze: #846649;
+  /* Bright yellow gold for rating stars, warmer and lighter than the brand gold so they read as stars. */
+  --star: #f5b51d;
+}
+
+@theme inline {
+  /*
+   * Brand typefaces first. Tiller, Than and Sukhumvit Set are used when the
+   * device has them; otherwise Plus Jakarta Sans covers Latin text and Noto
+   * Serif Thai / Noto Sans Thai (Thai subset only) stand in for Than and
+   * Sukhumvit Set.
+   */
+  --font-sans: 'Plus Jakarta Sans', 'Sukhumvit Set', 'Noto Sans Thai', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Tiller', 'Than', 'Plus Jakarta Sans', 'Noto Serif Thai', ui-serif, serif;
+  /* Navbar wordmark beside the star symbol only; the full logo is artwork. */
+  --font-wordmark: 'Cormorant Garamond', Georgia, serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-navy: var(--navy);
+  --color-navy-deep: var(--navy-deep);
+  --color-navy-soft: var(--navy-soft);
+  --color-gold: var(--gold);
+  --color-gold-light: var(--gold-light);
+  --color-sand: var(--sand);
+  --color-bronze: var(--bronze);
+  --color-star: var(--star);
+
+  /* The brand works in squared frames and hairlines, so corners stay small. */
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --radius-2xl: 8px;
+  --radius-3xl: 10px;
+}
+
+@theme {
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-marquee: marquee 45s linear infinite;
+  --animate-silk-fall: silk-fall 48s linear infinite;
+
+  /*
+   * A fold crosses the page while staying level: from just outside the
+   * top-left corner (its right end at the left edge, its bottom at the top
+   * edge) to just outside the bottom-right. --silk-fold-w/h are the fold's
+   * size; 100% is the full page, because the animated element spans it.
+   * Transform only, so the compositor runs it without repainting.
+   */
+  @keyframes silk-fall {
+    from {
+      transform: translate3d(calc(-1 * var(--silk-fold-w)), calc(-1 * var(--silk-fold-h) * var(--silk-fold-depth, 1)), 0);
+    }
+    to {
+      transform: translate3d(100%, 100%, 0);
+    }
+  }
+
+  /* The track holds two identical lists, so moving it by half loops seamlessly. */
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply min-w-80 bg-background font-sans text-foreground antialiased;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
+  }
+
+  ::selection {
+    @apply bg-sand/50 text-primary;
+  }
+}
+
+@utility container-page {
+  @apply mx-auto w-full max-w-[1336px] px-4 sm:px-8 lg:px-12;
+}
+
+/* Small uppercase label above headings, as in the brand manual's section titles. */
+@utility eyebrow {
+  @apply flex items-center gap-2.5 text-[11px] font-medium tracking-[0.2em] text-bronze uppercase;
+}
+
+/* Gold gradient for large type on navy (brand "gold on navy"). */
+@utility text-gold-gradient {
+  background-image: linear-gradient(100deg, var(--gold) 0%, var(--gold-light) 100%);
+  background-clip: text;
+  color: transparent;
+}
+
+/*
+ * "Strong liquid glass": heavy backdrop blur. Pair it with the fill, stroke and
+ * inner highlight as classes (bg-white/30, border-black/10,
+ * shadow-[inset_0_4px_4px_0_rgb(255_255_255/0.25)]) so they merge with each
+ * element's own classes. Browsers without backdrop-filter get a near-opaque
+ * white by default; dark surfaces set --glass-fallback to keep their contrast.
+ */
+@utility glass {
+  -webkit-backdrop-filter: blur(50px);
+  backdrop-filter: blur(50px);
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: var(--glass-fallback, rgb(255 255 255 / 0.95)) !important;
+  }
+}
+
+/*
+ * Clear glass for panels on navy, the dark counterpart of `glass`: the same
+ * heavy blur, fill, stroke and inner top highlight, toned for a dark ground,
+ * plus a faint sheen from the top-left corner. No grain, so it reads clear.
+ */
+@utility glass-clear {
+  background-color: rgb(255 255 255 / 0.05);
+  background-image: linear-gradient(135deg, rgb(255 255 255 / 0.08), transparent 55%);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  box-shadow: inset 0 4px 4px 0 rgb(255 255 255 / 0.06), 0 18px 50px -24px rgb(0 0 0 / 0.5);
+  -webkit-backdrop-filter: blur(50px);
+  backdrop-filter: blur(50px);
+}
+
+/* Fades all four edges to transparent so a picture or video melts into the page; --feather sets how far in.
+   The fade follows a smoothstep curve, so neither its start nor its end shows as a line. */
+@utility feather-edges {
+  -webkit-mask-image:
+    linear-gradient(to right, rgb(0 0 0 / 0.000) calc(var(--feather, 40px) * 0), rgb(0 0 0 / 0.104) calc(var(--feather, 40px) * 0.2), rgb(0 0 0 / 0.352) calc(var(--feather, 40px) * 0.4), rgb(0 0 0 / 0.648) calc(var(--feather, 40px) * 0.6), rgb(0 0 0 / 0.896) calc(var(--feather, 40px) * 0.8), rgb(0 0 0 / 1.000) calc(var(--feather, 40px) * 1), rgb(0 0 0 / 1.000) calc(100% - var(--feather, 40px) * 1), rgb(0 0 0 / 0.896) calc(100% - var(--feather, 40px) * 0.8), rgb(0 0 0 / 0.648) calc(100% - var(--feather, 40px) * 0.6), rgb(0 0 0 / 0.352) calc(100% - var(--feather, 40px) * 0.4), rgb(0 0 0 / 0.104) calc(100% - var(--feather, 40px) * 0.2), rgb(0 0 0 / 0.000) calc(100% - var(--feather, 40px) * 0)),
+    linear-gradient(to bottom, rgb(0 0 0 / 0.000) calc(var(--feather, 40px) * 0), rgb(0 0 0 / 0.104) calc(var(--feather, 40px) * 0.2), rgb(0 0 0 / 0.352) calc(var(--feather, 40px) * 0.4), rgb(0 0 0 / 0.648) calc(var(--feather, 40px) * 0.6), rgb(0 0 0 / 0.896) calc(var(--feather, 40px) * 0.8), rgb(0 0 0 / 1.000) calc(var(--feather, 40px) * 1), rgb(0 0 0 / 1.000) calc(100% - var(--feather, 40px) * 1), rgb(0 0 0 / 0.896) calc(100% - var(--feather, 40px) * 0.8), rgb(0 0 0 / 0.648) calc(100% - var(--feather, 40px) * 0.6), rgb(0 0 0 / 0.352) calc(100% - var(--feather, 40px) * 0.4), rgb(0 0 0 / 0.104) calc(100% - var(--feather, 40px) * 0.2), rgb(0 0 0 / 0.000) calc(100% - var(--feather, 40px) * 0));
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, rgb(0 0 0 / 0.000) calc(var(--feather, 40px) * 0), rgb(0 0 0 / 0.104) calc(var(--feather, 40px) * 0.2), rgb(0 0 0 / 0.352) calc(var(--feather, 40px) * 0.4), rgb(0 0 0 / 0.648) calc(var(--feather, 40px) * 0.6), rgb(0 0 0 / 0.896) calc(var(--feather, 40px) * 0.8), rgb(0 0 0 / 1.000) calc(var(--feather, 40px) * 1), rgb(0 0 0 / 1.000) calc(100% - var(--feather, 40px) * 1), rgb(0 0 0 / 0.896) calc(100% - var(--feather, 40px) * 0.8), rgb(0 0 0 / 0.648) calc(100% - var(--feather, 40px) * 0.6), rgb(0 0 0 / 0.352) calc(100% - var(--feather, 40px) * 0.4), rgb(0 0 0 / 0.104) calc(100% - var(--feather, 40px) * 0.2), rgb(0 0 0 / 0.000) calc(100% - var(--feather, 40px) * 0)),
+    linear-gradient(to bottom, rgb(0 0 0 / 0.000) calc(var(--feather, 40px) * 0), rgb(0 0 0 / 0.104) calc(var(--feather, 40px) * 0.2), rgb(0 0 0 / 0.352) calc(var(--feather, 40px) * 0.4), rgb(0 0 0 / 0.648) calc(var(--feather, 40px) * 0.6), rgb(0 0 0 / 0.896) calc(var(--feather, 40px) * 0.8), rgb(0 0 0 / 1.000) calc(var(--feather, 40px) * 1), rgb(0 0 0 / 1.000) calc(100% - var(--feather, 40px) * 1), rgb(0 0 0 / 0.896) calc(100% - var(--feather, 40px) * 0.8), rgb(0 0 0 / 0.648) calc(100% - var(--feather, 40px) * 0.6), rgb(0 0 0 / 0.352) calc(100% - var(--feather, 40px) * 0.4), rgb(0 0 0 / 0.104) calc(100% - var(--feather, 40px) * 0.2), rgb(0 0 0 / 0.000) calc(100% - var(--feather, 40px) * 0));
+  mask-composite: intersect;
+}
+
+/* A fold standing still part-way (--silk-fold-t, 0–1) along the silk-fall path; used when motion is reduced. */
+@utility silk-fold-at {
+  transform: translate3d(
+    calc(var(--silk-fold-t, 0) * (100% + var(--silk-fold-w)) - var(--silk-fold-w)),
+    calc(var(--silk-fold-t, 0) * (100% + var(--silk-fold-h) * var(--silk-fold-depth, 1)) - var(--silk-fold-h) * var(--silk-fold-depth, 1)),
+    0
+  );
+}
+
+/* Hairline frame inset from the edge, used on navy brand panels. */
+@utility frame-inset {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border: 1px solid color-mix(in oklab, currentColor 22%, transparent);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

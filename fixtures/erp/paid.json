@@ -1,0 +1,182 @@
+{
+  "projection": {
+    "schemaVersion": "0",
+    "projectionVersion": 1,
+    "sourceUpdatedAt": "2026-12-21T16:06:40+07:00",
+    "publishedAt": "2026-12-21T16:06:40+07:00",
+    "trackingCode": "CT-KU4K-XZLF",
+    "ownerEmailMasked": "s•••@example.com",
+    "watch": {
+      "brand": "ROLEX",
+      "model": "Datejust 41",
+      "reference": "126334",
+      "serialMasked": "••••0005",
+      "imageAttachmentId": null
+    },
+    "currentStatus": "PAID",
+    "statusLabel": "ชำระยอดผู้ฝากสำเร็จ",
+    "statusReason": null,
+    "milestones": [
+      {
+        "key": "INSPECTION",
+        "state": "DONE"
+      },
+      {
+        "key": "AGREEMENT",
+        "state": "DONE"
+      },
+      {
+        "key": "SERVICE",
+        "state": "DONE"
+      },
+      {
+        "key": "LISTING",
+        "state": "DONE"
+      },
+      {
+        "key": "SALE",
+        "state": "DONE"
+      },
+      {
+        "key": "PAYOUT",
+        "state": "DONE"
+      }
+    ],
+    "timeline": [
+      {
+        "eventId": "CSE2612211606408MGN",
+        "type": "INSPECT_PASS",
+        "label": "ตรวจสอบสภาพนาฬิกา",
+        "occurredAt": "2026-12-21T16:06:40+07:00",
+        "description": "ตรวจสภาพและความแท้ของนาฬิกาแล้ว",
+        "stage": "INSPECTION",
+        "attachmentIds": [],
+        "correctsEventIds": []
+      },
+      {
+        "eventId": "CSE2612211606408MGO",
+        "type": "INTAKE",
+        "label": "รับนาฬิกาฝากขาย",
+        "occurredAt": "2026-12-21T16:06:40+07:00",
+        "description": "รับนาฬิกาเข้าฝากขายและบันทึกสภาพไว้",
+        "stage": "INSPECTION",
+        "attachmentIds": [],
+        "correctsEventIds": []
+      },
+      {
+        "eventId": "CSE261221160640CHBI",
+        "type": "CONTRACT_APPROVED",
+        "label": "เอกสารข้อตกลงยอดสุทธิผู้ฝาก",
+        "occurredAt": "2026-12-21T16:06:40+07:00",
+        "description": "ข้อตกลงฝากขายได้รับอนุมัติแล้ว",
+        "stage": "AGREEMENT",
+        "attachmentIds": [],
+        "correctsEventIds": []
+      },
+      {
+        "eventId": "CSE26122116064002Q0",
+        "type": "REPAIR_QUOTED",
+        "label": "เสนอราคาซ่อมบำรุง",
+        "occurredAt": "2026-12-21T16:06:40+07:00",
+        "description": "ร้านประเมินงานซ่อมบำรุงและค่าใช้จ่ายแล้ว",
+        "stage": "SERVICE",
+        "attachmentIds": [],
+        "correctsEventIds": []
+      },
+      {
+        "eventId": "CSE2612211606406AXI",
+        "type": "REPAIR_STARTED",
+        "label": "เริ่มซ่อมบำรุง",
+        "occurredAt": "2026-12-21T16:06:40+07:00",
+        "description": "ส่งนาฬิกาเข้าซ่อมบำรุงแล้ว",
+        "stage": "SERVICE",
+        "attachmentIds": [],
+        "correctsEventIds": []
+      },
+      {
+        "eventId": "CSE2612211606401SUY",
+        "type": "SERVICE_DONE",
+        "label": "ดูแลให้นาฬิกาพร้อมขาย",
+        "occurredAt": "2026-12-21T16:06:40+07:00",
+        "description": "ซ่อมบำรุงเสร็จและตรวจคุณภาพผ่านแล้ว",
+        "stage": "SERVICE",
+        "attachmentIds": [],
+        "correctsEventIds": []
+      },
+      {
+        "eventId": "CSE261221160640FB1D",
+        "type": "PRESALE_STARTED",
+        "label": "เตรียมประกาศขาย",
+        "occurredAt": "2026-12-21T16:06:40+07:00",
+        "description": "ถ่ายรูปและเตรียมรายละเอียดนาฬิกาสำหรับประกาศขาย",
+        "stage": "LISTING",
+        "attachmentIds": [],
+        "correctsEventIds": []
+      },
+      {
+        "eventId": "CSE261221160640LOW1",
+        "type": "LISTED",
+        "label": "ทำการตลาดเผยแพร่ขึ้นเว็บไซต์",
+        "occurredAt": "2026-12-21T16:06:40+07:00",
+        "description": "วางจำหน่ายนาฬิกาแล้ว",
+        "stage": "LISTING",
+        "attachmentIds": [],
+        "correctsEventIds": []
+      },
+      {
+        "eventId": "CSE261221160640R8UK",
+        "type": "RESERVED",
+        "label": "อยู่ระหว่างดำเนินการขาย",
+        "occurredAt": "2026-12-21T16:06:40+07:00",
+        "description": "มีผู้ซื้อจองนาฬิกาแล้ว ยังไม่ถือว่าขายหรือรับชำระสำเร็จ",
+        "stage": "SALE",
+        "attachmentIds": [],
+        "correctsEventIds": []
+      },
+      {
+        "eventId": "CSE261221160640M0W1",
+        "type": "SOLD",
+        "label": "ขายสำเร็จ",
+        "occurredAt": "2026-12-21T16:06:40+07:00",
+        "description": "บันทึกการขายแล้ว ขั้นตอนนี้ยังไม่ใช่การโอนเงินให้ผู้ฝาก",
+        "stage": "SALE",
+        "attachmentIds": [],
+        "correctsEventIds": []
+      },
+      {
+        "eventId": "CSE2612211606407DUU",
+        "type": "SETTLED",
+        "label": "สรุปยอด รอโอนเงิน",
+        "occurredAt": "2026-12-21T16:06:40+07:00",
+        "description": "อนุมัติยอดสุทธิผู้ฝากแล้ว ยังไม่ถือว่ามีการจ่ายเงิน",
+        "stage": "PAYOUT",
+        "attachmentIds": [],
+        "correctsEventIds": []
+      },
+      {
+        "eventId": "CSE261221160640RPWJ",
+        "type": "PAID",
+        "label": "ชำระยอดผู้ฝากสำเร็จ",
+        "occurredAt": "2026-12-21T16:06:40+07:00",
+        "description": "ภาระจ่ายผู้ฝากของใบสรุปยอดปิดครบแล้ว",
+        "stage": "PAYOUT",
+        "attachmentIds": [],
+        "correctsEventIds": []
+      }
+    ],
+    "attachments": [],
+    "finance": {
+      "currency": "THB",
+      "amountScope": "JOB",
+      "approvedNetAmount": "350000.00",
+      "liabilityStatus": "CLOSED",
+      "allocationStatus": "UNALLOCATED",
+      "cashTransferredAmount": null,
+      "withholdingTaxAmount": null
+    },
+    "listing": null,
+    "fetchedAt": "2026-12-21T16:06:40+07:00"
+  },
+  "ownerEmail": "somchai.demo@example.com",
+  "accessVersion": 1
+}

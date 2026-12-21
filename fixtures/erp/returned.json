@@ -1,0 +1,84 @@
+{
+  "projection": {
+    "schemaVersion": "0",
+    "projectionVersion": 1,
+    "sourceUpdatedAt": "2026-12-21T16:06:40+07:00",
+    "publishedAt": "2026-12-21T16:06:40+07:00",
+    "trackingCode": "CT-HAGF-ACFY",
+    "ownerEmailMasked": "s•••@example.com",
+    "watch": {
+      "brand": "ROLEX",
+      "model": "Datejust 41",
+      "reference": "126334",
+      "serialMasked": "••••0006",
+      "imageAttachmentId": null
+    },
+    "currentStatus": "RETURNED",
+    "statusLabel": "คืนเจ้าของแล้ว",
+    "statusReason": null,
+    "milestones": [
+      {
+        "key": "INSPECTION",
+        "state": "DONE"
+      },
+      {
+        "key": "AGREEMENT",
+        "state": "UPCOMING"
+      },
+      {
+        "key": "SERVICE",
+        "state": "UPCOMING"
+      },
+      {
+        "key": "LISTING",
+        "state": "UPCOMING"
+      },
+      {
+        "key": "SALE",
+        "state": "UPCOMING"
+      },
+      {
+        "key": "PAYOUT",
+        "state": "UPCOMING"
+      }
+    ],
+    "timeline": [
+      {
+        "eventId": "CSE261221160640FU73",
+        "type": "INSPECT_PASS",
+        "label": "ตรวจสอบสภาพนาฬิกา",
+        "occurredAt": "2026-12-21T16:06:40+07:00",
+        "description": "ตรวจสภาพและความแท้ของนาฬิกาแล้ว",
+        "stage": "INSPECTION",
+        "attachmentIds": [],
+        "correctsEventIds": []
+      },
+      {
+        "eventId": "CSE261221160640FU74",
+        "type": "INTAKE",
+        "label": "รับนาฬิกาฝากขาย",
+        "occurredAt": "2026-12-21T16:06:40+07:00",
+        "description": "รับนาฬิกาเข้าฝากขายและบันทึกสภาพไว้",
+        "stage": "INSPECTION",
+        "attachmentIds": [],
+        "correctsEventIds": []
+      },
+      {
+        "eventId": "CSE261221160640MUMR",
+        "type": "RETURNED",
+        "label": "คืนนาฬิกาให้เจ้าของแล้ว",
+        "occurredAt": "2026-12-21T16:06:40+07:00",
+        "description": "ส่งคืนนาฬิกาให้เจ้าของแล้ว และปิดงานฝากขาย",
+        "stage": null,
+        "attachmentIds": [],
+        "correctsEventIds": []
+      }
+    ],
+    "attachments": [],
+    "finance": null,
+    "listing": null,
+    "fetchedAt": "2026-12-21T16:06:40+07:00"
+  },
+  "ownerEmail": "somchai.demo@example.com",
+  "accessVersion": 1
+}
