@@ -200,10 +200,19 @@ Environment ที่ต้องตั้งใน Vercel ตอนเชื่
 
 - สร้างฐาน Upstash Redis (ผ่าน Vercel Marketplace หรือ upstash.com) แล้วใส่ URL/token ข้างบน; ลอง `UpstashRedisStore` กับฐานทดสอบได้ด้วย `TRACKING_TEST_UPSTASH_URL=… TRACKING_TEST_UPSTASH_TOKEN=… npm run test` (ห้ามใช้ฐาน production)
 - `waitUntil`: [server/vercel.ts](server/vercel.ts) อ่าน request context ของ Vercel เอง (แบบเดียวกับ `@vercel/functions` โดยไม่ต้องเพิ่ม package) ยังไม่ได้ลองบน Vercel จริง
-- ตั้ง Vercel project ให้ Root Directory เป็น `tracking-web` (`vercel.json` ตั้ง framework Vite และ rewrite หน้าเว็บที่ไม่ใช่ `/api/` ไป `index.html`) แล้วลอง preview deploy: ตรวจแล้วว่า `api/` compile เป็น ESM แล้วรันด้วย Node ได้ แต่ยังไม่ได้ลองบน Vercel จริง
+- Vercel deploy จาก repository ของเว็บ `chawasit-daytona/ConradTime-Consignment-Tracking` (ไฟล์ของ `tracking-web/` อยู่ที่ root ของ repository นั้น; `vercel.json` ตั้ง framework Vite และ rewrite หน้าเว็บที่ไม่ใช่ `/api/` ไป `index.html`) ขึ้น production แล้วที่ `https://conrad-time-consignment-tracking.vercel.app` ในโหมด demo และ `/api/tracking/*` ตอบ `503` จนกว่าจะตั้งค่าครบ ส่งงานขึ้นเว็บด้วย `scripts/push-site.sh` จาก root ของ repository นี้ (ดู [ส่งขึ้นเว็บ](#ส่งขึ้นเว็บ))
 - ตั้ง `VITE_TRACKING_API=http` ใน Vercel ให้หน้าเว็บเรียก `/api/tracking` (ทำพร้อมกับตั้งค่า BFF ครบ ไม่งั้นลูกค้าจะเจอ `503`)
 
 Test อยู่ข้างไฟล์ใน `server/*.test.ts` และรันด้วย `npm run test` พร้อม test ของหน้าเว็บ
+
+### ส่งขึ้นเว็บ
+
+```sh
+scripts/push-site.sh --dry-run   # ดูว่าเว็บจะเปลี่ยนไฟล์ไหน ไม่ push
+scripts/push-site.sh             # push สิ่งที่ commit แล้วใน tracking-web/
+```
+
+รันจาก root ของ repository นี้ ต้องมี remote `site` ชี้ไป repository ของเว็บ (`git remote add site https://github.com/chawasit-daytona/ConradTime-Consignment-Tracking.git`) ทุกครั้งเป็น commit เดียวบน `main` ของเว็บที่มีไฟล์เท่ากับ `tracking-web/` ที่ commit แล้ว (ไม่รวมไฟล์ที่ `tracking-web/.gitignore` ignore) ต่อจาก `main` เดิม จึง fast-forward เสมอ ไม่ force push และไม่แตะ working tree ถ้า `tracking-web/` มีไฟล์แก้ค้างที่ยังไม่ commit script จะหยุด เพราะเว็บอาจมีไฟล์นั้นอยู่แล้ว (ครั้งแรกอัปโหลดจาก working tree) และ push โดยไม่มีไฟล์นั้นจะทำให้เว็บย้อนกลับ
 
 ### คำตอบจริงของ ERP (`fixtures/erp/`)
 
