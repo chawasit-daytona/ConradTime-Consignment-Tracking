@@ -52,6 +52,14 @@ function readAccess(data: Record<string, unknown>): JobAccess {
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 
+/**
+ * How long a bridge call may take. The first read after the ERP spreadsheet
+ * has been idle a while takes the Sheets API 10–15 s (measured 2026-12-21:
+ * 12.3 s cold, 2.7–3.9 s warm), so 10 s turned the first customer of the
+ * day away. vercel.json gives the functions room for it (maxDuration).
+ */
+export const BRIDGE_TIMEOUT_MS = 25_000
+
 export interface HttpBridgeOptions {
   url: string
   secret: string
@@ -89,7 +97,7 @@ export class HttpBridgeClient implements BridgeClient {
         redirect: 'follow',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ payload, sig }),
-        signal: AbortSignal.timeout(this.options.timeoutMs ?? 10_000),
+        signal: AbortSignal.timeout(this.options.timeoutMs ?? BRIDGE_TIMEOUT_MS),
       })
       if (!response.ok) throw new BridgeError('UNAVAILABLE')
       answer = await response.json()

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { BridgeError, HttpBridgeClient } from './bridge'
+import { readFileSync } from 'node:fs'
+import { BRIDGE_TIMEOUT_MS, BridgeError, HttpBridgeClient } from './bridge'
 import { hmacHex } from './crypto'
 
 const SECRET = 'bridge-secret-shared-with-the-erp-0123'
@@ -18,6 +19,13 @@ function fakeFetch(answer: () => Response | Promise<Response>) {
 const ok = (data: unknown) => () => Response.json({ ok: true, data })
 
 describe('the ERP bridge client', () => {
+  it('waits long enough for a cold spreadsheet, and the functions are allowed to wait that long', () => {
+    expect(BRIDGE_TIMEOUT_MS).toBeGreaterThanOrEqual(20_000)
+    const vercel = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'))
+    // The bridge call plus the store's own calls (5 s timeout each) must fit.
+    expect(vercel.functions['api/**/*.ts'].maxDuration * 1000).toBeGreaterThanOrEqual(BRIDGE_TIMEOUT_MS + 5_000)
+  })
+
   it('signs the exact payload string and follows the Apps Script redirect', async () => {
     const { fetch, requests } = fakeFetch(ok({ ownerEmail: 'owner@example.com', accessVersion: 3 }))
     const client = new HttpBridgeClient({ url: URL_, secret: SECRET, fetch, now: () => 1_762_225_200_000 })
