@@ -51,7 +51,7 @@ export function OtpEmailPreview({ open, onOpenChange, code, trackingCode }: OtpE
     // An address from the range kept for documentation, so it belongs to no one.
     ip: '203.0.113.24',
     device: 'Chrome บน macOS',
-    expiresInMinutes: 10,
+    expiresInMinutes: 5,
     logoUrl: `${window.location.origin}/brand/conrad-time-logo-gold.png`,
     contactUrl: CONRAD_TIME_URL,
     // Not linked yet: the button shows as it will look, but opens nothing.

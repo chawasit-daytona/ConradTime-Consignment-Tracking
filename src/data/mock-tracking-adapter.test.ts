@@ -72,7 +72,7 @@ describe('fictional frontend tracking adapter', () => {
     });
     const request = await finishLatency(adapter.requestCode(' ct-dema-2345 '));
     expect(request.demoCode).toBe('ABCD79');
-    expect(Date.parse(request.expiresAt) - Date.now()).toBeLessThanOrEqual(10 * MINUTE);
+    expect(Date.parse(request.expiresAt) - Date.now()).toBeLessThanOrEqual(5 * MINUTE);
     const auth = await finishLatency(adapter.createSession({ trackingCode: ' ct-dema-2345 ', code: ' abcd79 ' }));
     const job = await finishLatency(adapter.getJob());
     expect(job.trackingCode).toBe('CT-DEMA-2345');
@@ -125,9 +125,10 @@ describe('fictional frontend tracking adapter', () => {
     await expect(finishLatency(createMockTrackingAdapter(null, codeStore).createSession({ trackingCode, code: demoCode! }))).rejects.toMatchObject({ code: 'AUTH_FAILED' });
   });
 
-  it('expires a code after ten minutes', async () => {
+  it('expires a code after five minutes', async () => {
     const { trackingCode } = scenario('listed');
     const request = await finishLatency(adapter.requestCode(trackingCode));
+    expect(Date.parse(request.expiresAt) - Date.parse(request.resendAfter)).toBe(4 * MINUTE);
     vi.setSystemTime(new Date(request.expiresAt));
     await expect(finishLatency(adapter.createSession({ trackingCode, code: request.demoCode! }))).rejects.toMatchObject({ code: 'AUTH_FAILED' });
   });
@@ -211,8 +212,13 @@ describe('fictional frontend tracking adapter', () => {
     await expect(finishLatency(pending)).rejects.toMatchObject({ code: 'SESSION_EXPIRED' });
   });
 
-  it('expires after fifteen minutes', async () => {
+  it('expires after one hour', async () => {
     const auth = await signInAs(adapter, 'listed');
+    const remaining = Date.parse(auth.expiresAt) - Date.now();
+    expect(remaining).toBeLessThanOrEqual(60 * MINUTE);
+    expect(remaining).toBeGreaterThanOrEqual(60 * MINUTE - 450);
+    vi.setSystemTime(Date.parse(auth.expiresAt) - 1_000);
+    expect((await finishLatency(adapter.getJob())).trackingCode).toBe(scenario('listed').trackingCode);
     vi.setSystemTime(new Date(auth.expiresAt));
     await expect(finishLatency(adapter.getJob())).rejects.toMatchObject({ code: 'SESSION_EXPIRED' });
     expect(adapter.currentSession()).toBeNull();

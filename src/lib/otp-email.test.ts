@@ -8,7 +8,7 @@ const details: OtpEmailDetails = {
   location: 'กรุงเทพมหานคร, TH',
   ip: '203.0.113.24',
   device: 'Chrome บน macOS',
-  expiresInMinutes: 10,
+  expiresInMinutes: 5,
   logoUrl: 'https://example.com/logo.png',
   contactUrl: 'https://conradtime.com/',
   siteUrl: 'https://track.example.com',
@@ -38,7 +38,9 @@ describe('one-time code email', () => {
     const { subject, html } = renderOtpEmail(details);
     expect(subject).toBe('K7Q2MX คือรหัส OTP ของคุณ');
     const preheader = html.match(/<div style="display:none[^>]*>([^<]*)<\/div>/)?.[1];
-    expect(preheader).toBe('ติดตามฝากขาย CT-DEMA-2345 · ใช้ได้ 10 นาที');
+    expect(preheader).toBe('ติดตามฝากขาย CT-DEMA-2345 · ใช้ได้ 5 นาที');
+    expect(html).toContain('รหัสใช้ได้ 5 นาที');
+    expect(renderOtpEmail(details).text).toContain('ใช้ได้ 5 นาที');
   });
 
   it('reads back its own link, in any case, and nothing else', () => {

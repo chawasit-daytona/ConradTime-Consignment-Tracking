@@ -74,11 +74,13 @@ describe('asking for a one-time code', () => {
     const realBody = (await real.json()) as { data: Record<string, string> }
     const unknownBody = (await unknown.json()) as { data: Record<string, string> }
     expect(Object.keys(realBody.data)).toEqual(['expiresAt', 'resendAfter'])
+    expect(realBody.data).toEqual({ expiresAt: '2026-11-04T03:05:00.000Z', resendAfter: '2026-11-04T03:01:00.000Z' })
     expect(unknownBody).toEqual(realBody)
     expect(mailer.sent).toHaveLength(1)
     expect(mailer.sent[0]!.to).toBe('somchai.demo@example.com')
     expect(mailer.sent[0]!.subject).toMatch(/^[A-Z2-9]{6} คือรหัส OTP ของคุณ$/)
     expect(mailer.sent[0]!.html).toContain(`${ORIGIN}/#otp=${A1}.`)
+    expect(mailer.sent[0]!.html).toContain('ใช้ได้ 5 นาที')
     expect(real.headers.get('cache-control')).toBe('private, no-store')
   })
 
@@ -140,12 +142,12 @@ describe('signing in', () => {
     await requestCode(A1)
     const response = await verify(A1, lastCode().toLowerCase())
     expect(response.status).toBe(201)
-    expect(await response.json()).toEqual({ data: { expiresAt: '2026-11-04T03:15:00.000Z' } })
+    expect(await response.json()).toEqual({ data: { expiresAt: '2026-11-04T04:00:00.000Z' } })
     const cookie = response.headers.get('set-cookie')!
-    expect(cookie).toMatch(/^tracking_session=[A-Za-z0-9_-]{43}; Path=\/api\/tracking; HttpOnly; SameSite=Strict; Max-Age=900; Secure$/)
+    expect(cookie).toMatch(/^tracking_session=[A-Za-z0-9_-]{43}; Path=\/api\/tracking; HttpOnly; SameSite=Strict; Max-Age=3600; Secure$/)
   })
 
-  it('uses each code once, spends it after five wrong tries, and drops it after ten minutes', async () => {
+  it('uses each code once and spends it after five wrong tries', async () => {
     const { requestCode, verify, lastCode, advance } = setup()
     await requestCode(A1)
     const code = lastCode()
@@ -157,12 +159,19 @@ describe('signing in', () => {
     const next = lastCode()
     for (let tries = 0; tries < 5; tries += 1) expect(await errorOf(await verify(A1, next === 'AAAAAA' ? 'BBBBBB' : 'AAAAAA'))).toBe('AUTH_FAILED')
     expect(await errorOf(await verify(A1, next))).toBe('AUTH_FAILED')
+  })
 
-    advance(MINUTE)
+  it('accepts a code until its five-minute expiry', async () => {
+    const { requestCode, verify, lastCode, advance } = setup()
     await requestCode(A1)
+    const code = lastCode()
+    advance(5 * MINUTE - 1)
+    expect((await verify(A1, code)).status).toBe(201)
+
+    await requestCode(A2)
     const late = lastCode()
-    advance(10 * MINUTE)
-    expect(await errorOf(await verify(A1, late))).toBe('AUTH_FAILED')
+    advance(5 * MINUTE)
+    expect(await errorOf(await verify(A2, late))).toBe('AUTH_FAILED')
   })
 
   it('does not spend the code when the ERP cannot be reached', async () => {
@@ -213,10 +222,10 @@ describe('the open session', () => {
   it('switches to the same owner\'s job without a code, refuses others alike, and keeps the expiry', async () => {
     const { call, signIn, advance } = setup()
     const cookie = await signIn(A1)
-    advance(5 * MINUTE)
+    advance(30 * MINUTE)
     const switched = await call('PUT', '/api/tracking/sessions/current/job', { cookie, body: { trackingCode: A2.toLowerCase() } })
     expect(switched.status).toBe(200)
-    expect(await switched.json()).toEqual({ data: { expiresAt: '2026-11-04T03:15:00.000Z' } })
+    expect(await switched.json()).toEqual({ data: { expiresAt: '2026-11-04T04:00:00.000Z' } })
     const job = (await (await call('GET', '/api/tracking/job', { cookie })).json()) as { data: { trackingCode: string } }
     expect(job.data.trackingCode).toBe(A2)
 
@@ -224,8 +233,12 @@ describe('the open session', () => {
       expect(await errorOf(await call('PUT', '/api/tracking/sessions/current/job', { cookie, body: { trackingCode: other } }))).toBe('OTP_REQUIRED')
     }
     expect((await call('GET', '/api/tracking/job', { cookie })).status).toBe(200)
-    advance(10 * MINUTE)
-    expect(await errorOf(await call('GET', '/api/tracking/job', { cookie }))).toBe('SESSION_EXPIRED')
+    advance(30 * MINUTE - 1)
+    expect((await call('GET', '/api/tracking/job', { cookie })).status).toBe(200)
+    advance(1)
+    const expired = await call('GET', '/api/tracking/job', { cookie })
+    expect(await errorOf(expired)).toBe('SESSION_EXPIRED')
+    expect(expired.headers.get('set-cookie')).toContain('Max-Age=0')
   })
 
   it('serves an allowed file as bytes, checked again each time', async () => {

@@ -21,11 +21,11 @@ export class TrackingAdapterError extends Error {
   }
 }
 
-const SESSION_DURATION_MS = 15 * 60 * 1_000;
+const SESSION_DURATION_MS = 60 * 60 * 1_000;
 const STORAGE_KEY = 'ct-tracking-session';
 const CODES_KEY = 'ct-tracking-codes';
-/** One-time codes: good for 10 minutes and one sign-in; a new one after a minute, at most five an hour per tracking code. */
-const CODE_DURATION_MS = 10 * 60 * 1_000;
+/** One-time codes: good for 5 minutes and one sign-in; a new one after a minute, at most five an hour per tracking code. */
+const CODE_DURATION_MS = 5 * 60 * 1_000;
 const RESEND_AFTER_MS = 60 * 1_000;
 const SENDS_PER_HOUR = 5;
 const HOUR_MS = 60 * 60 * 1_000;

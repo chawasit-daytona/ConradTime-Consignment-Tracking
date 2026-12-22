@@ -41,13 +41,13 @@ export type ApiErrorCode =
 
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
-/** One-time codes: good for 10 minutes and one sign-in; asked again within a minute, the code already sent stands. */
-const CODE_TTL = 10 * MINUTE
+/** One-time codes: good for 5 minutes and one sign-in; asked again within a minute, the code already sent stands. */
+const CODE_TTL = 5 * MINUTE
 const RESEND_AFTER = MINUTE
 /** Five wrong tries spend a code. */
 const MAX_ATTEMPTS = 5
-/** Sessions last 15 minutes from sign-in; switching jobs does not extend them. */
-const SESSION_TTL = 15 * MINUTE
+/** Sessions last one hour from sign-in; switching jobs does not extend them. */
+const SESSION_TTL = HOUR
 const LIMITS = {
   sendsPerCode: { max: 5, window: HOUR },
   sendsPerIp: { max: 20, window: HOUR },

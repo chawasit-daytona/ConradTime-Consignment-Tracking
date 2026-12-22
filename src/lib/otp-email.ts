@@ -115,7 +115,7 @@ export function renderOtpEmail(details: OtpEmailDetails) {
 <p style="margin:0 0 6px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#846649;">Account protection</p>
 <h1 style="margin:0 0 16px;font-size:22px;line-height:1.4;font-weight:600;">รหัสยืนยันสำหรับติดตามฝากขาย</h1>
 <p style="margin:0 0 16px;font-size:15px;line-height:1.7;">ฝากขายเลข <strong>${trackingCode}</strong>${escapeHtml(from)} เมื่อ ${escapeHtml(when)}</p>
-<p style="margin:0 0 12px;font-size:15px;line-height:1.7;">ถ้าเป็นคุณ กรอกรหัสนี้ในหน้าเว็บ</p>
+<p style="margin:0 0 12px;font-size:15px;line-height:1.7;">ถ้าเป็นคุณ กรอกรหัสนี้ในหน้าเว็บ รหัสใช้ได้ ${minutes} นาที</p>
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 16px;"><tr>${boxes}</tr></table>
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 24px;"><tr>
 <td style="border-radius:8px;background:#0f1c32;">${link ? `<a href="${escapeHtml(link)}" style="${buttonStyle}">${buttonLabel}</a>` : `<span style="${buttonStyle}">${buttonLabel}</span>`}</td>
@@ -136,7 +136,7 @@ Conrad Time ในเครือ Daytona Group · ส่งจาก conradtime
     subject,
     '',
     `ฝากขายเลข ${details.trackingCode}${from} เมื่อ ${when}`,
-    'ถ้าเป็นคุณ กรอกรหัสนี้ในหน้าเว็บ:',
+    `ถ้าเป็นคุณ กรอกรหัสนี้ในหน้าเว็บ (ใช้ได้ ${minutes} นาที):`,
     '',
     details.code,
     '',
