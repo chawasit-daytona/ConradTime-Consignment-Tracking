@@ -1,8 +1,8 @@
-# Conrad Time Tracking — Frontend demo
+# Conrad Time Tracking — เว็บติดตามงานฝากขาย
 
-Frontend สำหรับทดลองเว็บติดตามงานฝากขายนาฬิกา สร้างด้วย React + TypeScript + Vite + Tailwind CSS มี Router, Lucide icons และ shadcn-style components ที่ใช้ Radix Dialog
+เว็บติดตามงานฝากขายนาฬิกาสำหรับลูกค้า สร้างด้วย React + TypeScript + Vite + Tailwind CSS มี Router, Lucide icons และ shadcn-style components ที่ใช้ Radix Dialog
 
-**สถานะ: Frontend ตัวอย่างพร้อมทดลอง ผ่านการตรวจ desktop และ mobile** มี BFF ที่ทดสอบด้วยของจำลองแล้ว ([BFF](#bff-server-และ-api)) แต่ยังไม่เชื่อม ERP หรือส่งอีเมลจริง หน้าเว็บเปิดเป็น demo โดยค่าเริ่มต้น และสลับไปเรียก BFF ได้ด้วย `VITE_TRACKING_API=http` ดู [Frontend preview](../docs/frontend-preview.md) สำหรับขอบเขตและผลตรวจ และ [Roadmap](../docs/roadmap.md) สำหรับงานถัดไป
+**สถานะ: เชื่อม ERP จริงแล้ว ยังไม่เปิดให้ลูกค้าใช้** Production ที่ https://conrad-time-consignment-tracking.vercel.app build ด้วย `VITE_TRACKING_API=http` เรียก BFF บน Vercel ซึ่งเก็บ OTP และ session ใน Upstash Redis อ่าน ERP ผ่าน bridge และส่งอีเมล OTP ผ่าน Gmail API ([BFF](#bff-server-และ-api)) ทดสอบ OTP และหน้างานกับอีเมลจริงผ่านเมื่อ 21 ธันวาคม 2026 ข้อมูลตอนนี้มาจาก ERP `/dev` เท่านั้น ในเครื่อง `npm run dev` ยังเปิดเป็น demo โดยค่าเริ่มต้น ดู [Frontend preview](../docs/frontend-preview.md) สำหรับขอบเขตและผลตรวจ และ [Roadmap](../docs/roadmap.md) สำหรับงานถัดไป
 
 ## รันในเครื่อง
 
@@ -164,7 +164,7 @@ UI บางส่วนดัดแปลงจาก [blocks.so](https://block
 
 ## BFF (`server/` และ `api/`)
 
-**สถานะ: เขียนและทดสอบด้วยของจำลองแล้ว ยังไม่เชื่อมของจริง** ที่เก็บ state เป็น Upstash Redis ([server/redis-store.ts](server/redis-store.ts)) และส่งอีเมลหลังตอบด้วย `waitUntil` ของ Vercel แล้ว BFF ที่ deploy ไปจะตอบ `503` ทุก request จนกว่าจะตั้งค่าครบ (log บอกชื่อค่าที่ขาด)
+**สถานะ: เชื่อมของจริงแล้ว (21 ธันวาคม 2026)** ที่เก็บ state เป็น Upstash Redis ([server/redis-store.ts](server/redis-store.ts)) ส่งอีเมลหลังตอบ `202` ด้วย `waitUntil` ของ Vercel (ทำงานบน Vercel จริงแล้ว) และเรียก bridge ของ ERP ซึ่งเป็น Apps Script project แยก (ดู `bridge/README.md` ใน repository ERP) client รอ bridge นานสุด 25 วินาที (`BRIDGE_TIMEOUT_MS`) และ function รันได้ 30 วินาที (`maxDuration` ใน `vercel.json`) เพราะ bridge อ่าน ERP ปกติ 2–4 วินาที บางครั้ง 10–15 วินาที ถ้าค่า environment ขาด หรือ `TRACKING_SECRET` สั้นกว่า 32 ตัว ทุก request ตอบ `503` และ log `tracking_api_not_configured` บอกชื่อค่าที่ขาด (ไม่ log ค่า)
 
 หน้าเว็บเลือก adapter ตอน build ด้วย `VITE_TRACKING_API` ([src/data/index.ts](src/data/index.ts)): ไม่ตั้ง = demo ใน browser ([mock-tracking-adapter.ts](src/data/mock-tracking-adapter.ts)), `http` = เรียก BFF ([http-tracking-adapter.ts](src/data/http-tracking-adapter.ts)) ซึ่ง session อยู่ใน cookie แบบ HttpOnly ที่ JavaScript อ่านไม่ได้ เก็บใน `sessionStorage` แค่เวลาหมดอายุ และเปิดไฟล์โดยดึง bytes ใหม่ทุกครั้งแล้วแสดงจาก blob URL งานจริงไม่แสดงปุ่มสลับ scenario, ลิงก์เปิดตัวอย่าง และข้อความ "ข้อมูลตัวอย่าง"
 
@@ -184,7 +184,7 @@ BFF ทำ 6 endpoint ตาม [API contract](../docs/api-contract.md) อย�
 | [server/dev.ts](server/dev.ts) | Vite plugin ของ `npm run dev:api`: เสิร์ฟ `/api/tracking` ด้วย BFF ตัวจริงบนของจำลอง ไม่อยู่ใน build |
 | `api/tracking/**` | Vercel Functions บางๆ ที่ส่งต่อให้ [server/vercel.ts](server/vercel.ts) |
 
-Environment ที่ต้องตั้งใน Vercel ตอนเชื่อมต่อ (ห้ามใส่ใน repository):
+Environment ที่ตั้งใน Vercel (ห้ามใส่ใน repository) แก้ค่าแล้วต้อง Redeploy จึงมีผล:
 
 | ชื่อ | ค่า |
 |---|---|
@@ -195,13 +195,25 @@ Environment ที่ต้องตั้งใน Vercel ตอนเชื่
 | `TRACKING_BRIDGE_URL`, `TRACKING_BRIDGE_SECRET` | URL `/exec` ของ bridge และ `BRIDGE_HMAC_SECRET` ค่าเดียวกับฝั่ง ERP |
 | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` | OAuth client ใน GCP และ refresh token ที่ conradtime@ อนุญาต (scope `gmail.send`) |
 | `GMAIL_FROM` | ไม่บังคับ; ค่าเริ่มต้น `Conrad Time <conradtime@daytona-group.com>` |
+| `VITE_TRACKING_API` | `http` ให้หน้าเว็บเรียก `/api/tracking`; ใช้ตอน build ไม่ใช่ secret ถ้าไม่ตั้ง production จะเปิดเป็น demo |
 
-ยังต้องทำในขั้นเชื่อมต่อ:
+เชื่อมต่อแล้ว (21 ธันวาคม 2026):
 
-- สร้างฐาน Upstash Redis (ผ่าน Vercel Marketplace หรือ upstash.com) แล้วใส่ URL/token ข้างบน; ลอง `UpstashRedisStore` กับฐานทดสอบได้ด้วย `TRACKING_TEST_UPSTASH_URL=… TRACKING_TEST_UPSTASH_TOKEN=… npm run test` (ห้ามใช้ฐาน production)
-- `waitUntil`: [server/vercel.ts](server/vercel.ts) อ่าน request context ของ Vercel เอง (แบบเดียวกับ `@vercel/functions` โดยไม่ต้องเพิ่ม package) ยังไม่ได้ลองบน Vercel จริง
-- Vercel deploy จาก repository ของเว็บ `chawasit-daytona/ConradTime-Consignment-Tracking` (ไฟล์ของ `tracking-web/` อยู่ที่ root ของ repository นั้น; `vercel.json` ตั้ง framework Vite และ rewrite หน้าเว็บที่ไม่ใช่ `/api/` ไป `index.html`) ขึ้น production แล้วที่ `https://conrad-time-consignment-tracking.vercel.app` ในโหมด demo และ `/api/tracking/*` ตอบ `503` จนกว่าจะตั้งค่าครบ ส่งงานขึ้นเว็บด้วย `scripts/push-site.sh` จาก root ของ repository นี้ (ดู [ส่งขึ้นเว็บ](#ส่งขึ้นเว็บ))
-- ตั้ง `VITE_TRACKING_API=http` ใน Vercel ให้หน้าเว็บเรียก `/api/tracking` (ทำพร้อมกับตั้งค่า BFF ครบ ไม่งั้นลูกค้าจะเจอ `503`)
+- Upstash Redis ต่อกับ project ของเว็บใน Vercel; ลอง `UpstashRedisStore` กับฐานทดสอบได้ด้วย `TRACKING_TEST_UPSTASH_URL=… TRACKING_TEST_UPSTASH_TOKEN=… npm run test` (ห้ามใช้ฐาน production)
+- Bridge ของ ERP deploy แล้ว (web app access Anyone, เรียกได้เฉพาะ request ที่เซ็นด้วย `TRACKING_BRIDGE_SECRET`) อ่าน ERP ผ่าน Sheets API แบบ read-only
+- Gmail API จาก Cloud project *CT-Tracking* ส่ง OTP ในชื่อ `conradtime@daytona-group.com` ถึง inbox จริงแล้ว
+- Vercel deploy จาก repository ของเว็บ `chawasit-daytona/ConradTime-Consignment-Tracking` (ไฟล์ของ `tracking-web/` อยู่ที่ root ของ repository นั้น; `vercel.json` ตั้ง framework Vite และ rewrite หน้าเว็บที่ไม่ใช่ `/api/` ไป `index.html`) production ที่ `https://conrad-time-consignment-tracking.vercel.app` ตั้ง `VITE_TRACKING_API=http` แล้ว ส่งงานขึ้นเว็บด้วย `scripts/push-site.sh` จาก root ของ repository นี้ (ดู [ส่งขึ้นเว็บ](#ส่งขึ้นเว็บ))
+- ข้อมูลที่แก้ใน ERP ขึ้นเว็บส่วนใหญ่ภายใน 5 นาที (ERP เผยแพร่ทุก 5 นาที BFF และ bridge ไม่ cache ข้อมูลงาน) ลูกค้าต้องโหลดหน้าใหม่เอง ดู `docs/consignment-flow.md` หัวข้อ 8 ใน repository ERP
+- แท็บที่เปิดค้างไว้ตั้งแต่ตอน production ยังเป็น demo จะรัน build เก่าต่อ (ใส่รหัส OTP ให้เองและไม่ส่งอีเมล) ต้อง reload
+
+ยังค้างก่อนเปิดให้ลูกค้า (ตามรายการใน `docs/consignment-flow.md` หัวข้อ 8 ของ ERP):
+
+- ปล่อย ERP รุ่นที่ publish ขึ้น `/exec`
+- ให้ OTP ที่รอยืนยันผูกกับอีเมลผู้รับและ `accessVersion`
+- กำหนดนโยบายชนิดหลักฐานและโดเมนประกาศขาย
+- ทำ UAT และทดสอบสแกน QR จากสัญญาที่พิมพ์จริง
+
+วิธีตั้งค่าทีละขั้นและปัญหาที่เจอระหว่างเชื่อมต่ออยู่ในคู่มือ *Hand Book Tracking* บท U
 
 Test อยู่ข้างไฟล์ใน `server/*.test.ts` และรันด้วย `npm run test` พร้อม test ของหน้าเว็บ
 
@@ -223,4 +235,3 @@ TRACKING_FIXTURES_OUT=../Tracking/tracking-web/fixtures/erp node --test tests/tr
 ```
 
 test ของเว็บตรวจไฟล์เหล่านี้ด้วย `projectionProblems`, ส่งผ่าน BFF ทั้งเส้น (ขอรหัส → session → `GET /job`) และ render ส่วนหน้า tracking; test ของ ERP ตัวเดียวกัน (เมื่อ checkout นี้อยู่ข้าง ERP) fail เมื่อ ERP เปลี่ยนสถานะ ขั้น ข้อความ หรือ field จนไฟล์ตามไม่ทัน และบอกคำสั่งสร้างใหม่ id กับเวลาเปลี่ยนทุกครั้งที่สร้าง จึงไม่เทียบ
-# ConradTime-Consignment-Tracking
