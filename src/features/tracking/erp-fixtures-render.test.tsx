@@ -4,9 +4,10 @@ import { describe, expect, it } from 'vitest'
 import { toTrackingJob } from '@/data/http-tracking-adapter'
 import type { TrackingProjection } from '@/types/tracking'
 
-import { ConsignmentOverview } from './consignment-overview'
-import { FinanceCard } from './finance-card'
+import { JobDocuments } from './job-documents'
 import { JobTimeline } from './job-timeline'
+import { ProgressPanel } from './progress-panel'
+import { WatchSummary } from './watch-summary'
 
 // The ERP's own answers (fixtures/erp, written by the ERP's tests), shown as
 // a real job: no demo wording, no sample files.
@@ -22,14 +23,17 @@ describe('the tracking page parts with what the ERP sends', () => {
     expect(jobs.map(([name]) => name).sort()).toEqual(['listed', 'paid', 'returned', 'reversed', 'selling', 'servicing', 'settled'])
   })
 
-  it.each(jobs)('%s: the overview, timeline and money show without demo wording', (_name, job) => {
-    const overview = renderToStaticMarkup(<ConsignmentOverview job={job} />)
-    const timeline = renderToStaticMarkup(<JobTimeline job={job} busy={false} openingId={null} onOpenEvidence={() => {}} />)
-    const finance = job.finance ? renderToStaticMarkup(<FinanceCard job={job} finance={job.finance} />) : ''
-    const shown = visibleText(overview + timeline + finance)
+  it.each(jobs)('%s: the watch, progress, history and documents show without demo wording', (_name, job) => {
+    const watch = renderToStaticMarkup(<WatchSummary job={job} />)
+    const progress = renderToStaticMarkup(<ProgressPanel job={job} busy={false} refreshing={false} onRefresh={() => {}} />)
+    const history = renderToStaticMarkup(<JobTimeline job={job} />)
+    const documents = renderToStaticMarkup(<JobDocuments job={job} busy={false} openingId={null} onOpenEvidence={() => {}} />)
+    const shown = visibleText(watch + progress + history + documents)
 
     expect(shown).toContain(job.trackingCode)
     expect(shown).toContain(job.watch.reference)
+    expect(shown).toContain(job.watch.serialMasked)
+    expect(shown).toContain(job.statusLabel)
     for (const event of job.timeline) expect(shown, event.type).toContain(event.label)
     expect(shown).not.toContain('ตัวอย่าง')
     expect(shown).not.toMatch(/undefined|null|NaN|\[object Object\]/)

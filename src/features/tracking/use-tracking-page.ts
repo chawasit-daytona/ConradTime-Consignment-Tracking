@@ -10,8 +10,9 @@ const TOAST_DURATION_MS = 3200
 
 export interface SelectedEvidence {
   attachment: TrackingAttachment
-  event: TrackingEvent
-  /** Timeline button that opened the evidence; focus returns to it. */
+  /** The event the file belongs to; null for one no event points at. */
+  event: TrackingEvent | null
+  /** The documents panel button that opened the evidence; focus returns to it. */
   opener: HTMLElement
 }
 
@@ -87,7 +88,7 @@ export function useTrackingPage({ job, setJob, openDemo, signOut }: PageSession)
     setToast(next.isDemo ? 'แสดงข้อมูลตัวอย่างล่าสุดแล้ว' : 'แสดงข้อมูลล่าสุดแล้ว')
   }, failOrSignOut(REFRESH_FAILED_MESSAGE))
 
-  const openEvidence = (attachment: TrackingAttachment, event: TrackingEvent, opener: HTMLElement) => runLocked(
+  const openEvidence = (attachment: TrackingAttachment, event: TrackingEvent | null, opener: HTMLElement) => runLocked(
     (pending) => setOpeningId(pending ? attachment.attachmentId : null),
     async () => {
       // Re-check access on every open, even though the job metadata is already loaded.
@@ -107,6 +108,7 @@ export function useTrackingPage({ job, setJob, openDemo, signOut }: PageSession)
 
   return {
     busy: refreshing || openingId !== null || switchingScenario,
+    refreshing,
     openingId,
     error,
     toast,

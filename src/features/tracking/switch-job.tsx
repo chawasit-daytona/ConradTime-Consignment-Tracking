@@ -107,7 +107,7 @@ export function SwitchJob({ currentCode, ownerEmail, open, onOpenChange, switchJ
         )}
         onClick={() => onOpenChange(true)}
       >
-        <ArrowLeftRight aria-hidden="true" /> <span className="max-sm:sr-only">เปลี่ยนเลข Tracking</span>
+        <ArrowLeftRight aria-hidden="true" /> <span className="max-[359px]:sr-only">เปลี่ยนเลข Tracking</span>
       </Button>
 
       {/*
@@ -132,7 +132,7 @@ export function SwitchJob({ currentCode, ownerEmail, open, onOpenChange, switchJ
           <div className="relative min-w-0 flex-1">
             <Input
               ref={inputRef}
-              className="h-9 rounded-full border-black/10 bg-white/70 ps-9 tracking-wide"
+              className="h-9 rounded-full bg-card ps-9 tracking-wide"
               value={code}
               onChange={(event) => { setCode(event.target.value.toUpperCase()); setError(null) }}
               onKeyDown={(event) => { if (event.key === 'Escape') close(true) }}
@@ -152,7 +152,7 @@ export function SwitchJob({ currentCode, ownerEmail, open, onOpenChange, switchJ
             <span className="max-sm:sr-only">ถัดไป</span>
             {checking ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <ArrowRight aria-hidden="true" />}
           </Button>
-          {/* Under the field, in the gap above the overview card, so the row keeps its height: the email whose jobs open at once, or a warning. */}
+          {/* Under the field, in the gap above the watch, so the row keeps its height: the email whose jobs open at once, or a warning. */}
           <p
             id={noteId}
             className={cn(

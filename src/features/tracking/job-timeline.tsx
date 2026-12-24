@@ -1,192 +1,97 @@
-import {
-  ArrowUpRight,
-  Banknote,
-  Camera,
-  Check,
-  ExternalLink,
-  FileText,
-  Handshake,
-  LoaderCircle,
-  PackageCheck,
-  ShieldCheck,
-  Tag,
-  Undo2,
-  Wrench,
-  type LucideIcon,
-} from 'lucide-react'
+import { useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { evidenceActionLabel } from '@/features/evidence/evidence-meta'
-import { formatShortDate, formatStackedDate } from '@/lib/format'
+import { formatShortDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import type { TrackingAttachment, TrackingEvent, TrackingJob } from '@/types/tracking'
+import type { TrackingJob } from '@/types/tracking'
+import { Ornament } from './ornament'
+import { stageLabels, stageNumerals } from './stages'
 
-function eventIcon(event: TrackingEvent): LucideIcon {
-  const { type } = event
-  if (type.includes('REVER') || type.includes('RETURN') || event.correctsEventIds.length > 0) return Undo2
-  if (type.includes('INSPECT')) return ShieldCheck
-  if (type.includes('CONTRACT')) return FileText
-  if (type.includes('SERVICE') || type.includes('REPAIR')) return Wrench
-  if (type.includes('PRESALE')) return Camera
-  if (type.includes('LIST')) return Tag
-  if (type.includes('RESERVE')) return Handshake
-  if (type.includes('PAID') || type.includes('SETTLE')) return Banknote
-  if (type.includes('SOLD')) return Check
-  return PackageCheck
-}
-
-interface JobTimelineProps {
-  job: TrackingJob
-  busy: boolean
-  openingId: string | null
-  onOpenEvidence: (attachment: TrackingAttachment, event: TrackingEvent, opener: HTMLElement) => void
-}
+/** Events phones show before the rest is asked for. */
+const EVENTS_ON_PHONES = 5
 
 /**
- * Consignment history as a vertical timeline, newest first, adapted from
- * blocks.so `onboarding-06` (Onboarding Timeline, MIT). Corrected events stay
- * visible and are struck through; the event that corrects them is marked. The
- * card has no header of its own, since the page heading already names it.
- * Evidence buttons are all one width, icon and words at the start and the
- * arrow at the end, so they line up as a column.
- *
- * On phones it reads like a parcel tracker: date and time on the left, a thin
- * line of dots, then the step; the newest has a gold dot and dark text, the
- * rest are grey, and evidence sits under the step. From sm each step has its
- * icon on the line and its date at the right, its evidence in a column of the
- * buttons' width under the date, and the description keeps room for a button
- * (two lines until lg, where descriptions may wrap), with both centred on that
- * band, so a step with evidence is no taller than one without and its text
- * sits level with the button.
- *
- * The listing the ERP sends (only when its domain is one the shop allows)
- * opens from the latest LISTED step that nothing has corrected, as a link
- * button in the evidence column.
+ * Everything that has happened to the consignment, newest first, one event to
+ * a row: when, what and (to the right) which of the six main stages it
+ * belongs to. Phones put the day and the stage on a line above the event,
+ * and start with the newest few and a button that opens the rest, so a long
+ * history does not bury the documents after it.
+ * Corrected events stay visible and are struck through; the event that
+ * corrects them is marked. Files and the listing open from the documents
+ * panel, not from here.
  */
-export function JobTimeline({ job, busy, openingId, onOpenEvidence }: JobTimelineProps) {
+export function JobTimeline({ job, className }: { job: TrackingJob; className?: string }) {
+  const [showAll, setShowAll] = useState(false)
   const correctedIds = new Set(job.timeline.flatMap((event) => event.correctsEventIds))
-  const attachmentsFor = (event: TrackingEvent) => event.attachmentIds
-    .map((id) => job.attachments.find((attachment) => attachment.attachmentId === id))
-    .filter((attachment): attachment is TrackingAttachment => attachment !== undefined)
-  // The newest event is the current one and comes first; the oldest closes the line.
   const events = [...job.timeline].reverse()
-  const oldestId = job.timeline[0]?.eventId
-  const listingId = job.listing
-    ? [...job.timeline].reverse().find((event) => event.type === 'LISTED' && !correctedIds.has(event.eventId))?.eventId
-    : undefined
+  const earlier = events.length - EVENTS_ON_PHONES
 
   return (
-    <Card>
-      <h2 className="sr-only">เส้นทางการฝากขาย</h2>
+    <section aria-labelledby="history" className={cn('panel-night px-5 pt-5.5 pb-4 sm:px-8 sm:pt-7', className)}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+        <h2 id="history" className="text-[22px] leading-snug font-medium sm:text-2xl">ประวัติทั้งหมด</h2>
+        <p className="text-[13px] text-muted-foreground">
+          {events.length} รายการ<span className="max-sm:hidden"> ล่าสุดอยู่ก่อน</span>
+        </p>
+      </div>
+      <Ornament className="mt-3 sm:mt-3.5" />
 
-      <CardContent>
-        <ol className="space-y-6 sm:space-y-8">
-          {events.map((event, index) => {
-            const isCurrent = index === 0
-            const isOldest = event.eventId === oldestId
-            const isCorrection = event.correctsEventIds.length > 0
-            const isCorrected = correctedIds.has(event.eventId)
-            const Icon = eventIcon(event)
-            const attachments = attachmentsFor(event)
-            const listingUrl = event.eventId === listingId ? job.listing?.url : undefined
-            const stacked = formatStackedDate(event.occurredAt)
-
-            return (
-              <li key={event.eventId} className="relative flex gap-x-3 sm:gap-x-4" aria-current={isCurrent ? 'step' : undefined}>
-                {/* Phones: the line runs from this dot to the next, past the date column (w-16) and gap (12px). */}
-                {!isOldest && (
-                  <div aria-hidden="true" className="absolute top-[11px] -bottom-[35px] left-[76px] flex w-2.5 justify-center sm:hidden">
-                    <span className="w-px bg-border" />
-                  </div>
-                )}
-                <div aria-hidden="true" className={cn('absolute top-0 left-0 flex w-9 justify-center max-sm:hidden', isOldest ? 'h-9' : '-bottom-8')}>
-                  <span className="w-px bg-border" />
-                </div>
-
-                <time
-                  dateTime={event.occurredAt}
-                  className={cn('w-16 shrink-0 pt-1 text-right text-xs leading-4 tabular-nums sm:hidden', isCurrent ? 'text-foreground' : 'text-muted-foreground')}
-                >
-                  <span className="block">{stacked.date}</span>
-                  {stacked.time && <span className="block">{stacked.time} น.</span>}
+      <ol id="history-events" className="mt-1">
+        {events.map((event, index) => {
+          const isCorrection = event.correctsEventIds.length > 0
+          const isCorrected = correctedIds.has(event.eventId)
+          return (
+            <li
+              key={event.eventId}
+              className={cn(
+                'border-t py-3.5 first:border-t-0 sm:grid sm:grid-cols-[9.5rem_minmax(0,1fr)_auto] sm:items-baseline sm:gap-x-5',
+                !showAll && index >= EVENTS_ON_PHONES && 'max-sm:hidden',
+              )}
+              aria-current={index === 0 ? 'step' : undefined}
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 sm:contents">
+                <time dateTime={event.occurredAt} className="text-[13px] text-muted-foreground tabular-nums sm:order-1">
+                  {formatShortDate(event.occurredAt, true)} น.
                 </time>
-                <span aria-hidden="true" className="flex w-2.5 shrink-0 justify-center pt-1.5 sm:hidden">
-                  <span className={cn('relative size-2.5 rounded-full', isCurrent ? 'bg-gold ring-4 ring-gold/20' : 'bg-muted-foreground/35')} />
-                </span>
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'relative flex size-9 flex-none items-center justify-center rounded-full border bg-background text-muted-foreground ring-4 ring-card max-sm:hidden',
-                    isCurrent && 'border-primary bg-primary text-gold-light',
-                    isCorrection && 'border-bronze/30 bg-accent text-accent-foreground',
-                  )}
-                >
-                  <Icon className="size-4" strokeWidth={1.8} />
-                </span>
-
-                <div className="grid min-w-0 flex-1 max-sm:grid-cols-1 sm:grid-cols-[minmax(0,1fr)_12rem] sm:gap-x-6 sm:pt-1.5">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <h3
-                      className={cn(
-                        'font-medium text-foreground',
-                        !isCurrent && 'max-sm:text-muted-foreground',
-                        isCorrected && 'text-muted-foreground line-through',
-                      )}
-                    >
-                      {event.label}
-                    </h3>
-                    {isCorrection && <Badge variant="accent">ปรับปรุงรายการ</Badge>}
-                    {isCorrected && <Badge variant="secondary">มีรายการแก้ไข</Badge>}
-                  </div>
-                  <time
-                    dateTime={event.occurredAt}
-                    className="text-xs text-muted-foreground tabular-nums max-sm:hidden sm:col-start-2 sm:row-start-1 sm:self-center sm:text-right"
+                <p className="flex items-baseline gap-2 text-[13px] text-muted-foreground sm:order-3">
+                  {event.stage && <span aria-hidden="true" className="font-display text-base leading-none text-gold-light">{stageNumerals[event.stage]}</span>}
+                  {event.stage ? stageLabels[event.stage] : 'รายการอื่น'}
+                </p>
+              </div>
+              <div className="mt-0.5 min-w-0 sm:order-2 sm:mt-0">
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                  <h3
+                    className={cn(
+                      'font-sans text-[15px] leading-normal font-semibold',
+                      index === 0 && 'text-gold-light',
+                      isCorrected && 'font-medium text-muted-foreground line-through',
+                    )}
                   >
-                    {formatShortDate(event.occurredAt, true)} น.
-                  </time>
-                  <p className="mt-1 text-sm leading-6 text-muted-foreground sm:col-start-1 sm:flex sm:min-h-12 sm:items-center lg:min-h-9">{event.description}</p>
-
-                  {(attachments.length > 0 || listingUrl) && (
-                    <div className="mt-3 flex flex-wrap gap-2 sm:col-start-2 sm:row-start-2 sm:mt-1 sm:justify-end sm:self-center">
-                      {attachments.map((attachment) => {
-                        const label = evidenceActionLabel(attachment)
-                        return (
-                          <Button
-                            key={attachment.attachmentId}
-                            variant="outline"
-                            size="sm"
-                            className="w-48 justify-start max-sm:max-w-full"
-                            disabled={busy}
-                            aria-label={`${label}: ${event.label}`}
-                            onClick={(click) => onOpenEvidence(attachment, event, click.currentTarget)}
-                          >
-                            {openingId === attachment.attachmentId
-                              ? <LoaderCircle className="animate-spin" aria-hidden="true" />
-                              : <FileText aria-hidden="true" />}
-                            <span className="max-sm:min-w-0 max-sm:truncate">{label}</span>
-                            <ArrowUpRight className="ms-auto size-3.5" aria-hidden="true" />
-                          </Button>
-                        )
-                      })}
-                      {listingUrl && (
-                        <Button asChild variant="outline" size="sm" className="w-48 justify-start max-sm:max-w-full">
-                          <a href={listingUrl} target="_blank" rel="noopener noreferrer" aria-label={`ดูประกาศ: ${event.label} (เปิดหน้าใหม่)`}>
-                            <ExternalLink aria-hidden="true" />
-                            <span className="max-sm:min-w-0 max-sm:truncate">ดูประกาศ</span>
-                            <ArrowUpRight className="ms-auto size-3.5" aria-hidden="true" />
-                          </a>
-                        </Button>
-                      )}
-                    </div>
-                  )}
+                    {event.label}
+                  </h3>
+                  {isCorrection && <Badge variant="accent">ปรับปรุงรายการ</Badge>}
+                  {isCorrected && <Badge variant="secondary">มีรายการแก้ไข</Badge>}
                 </div>
-              </li>
-            )
-          })}
-        </ol>
-      </CardContent>
-    </Card>
+                <p className="text-[13px] text-muted-foreground">{event.description}</p>
+              </div>
+            </li>
+          )
+        })}
+      </ol>
+
+      {earlier > 0 && (
+        <button
+          type="button"
+          className="mt-1.5 mb-1 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-gold-light/50 text-[15px] font-semibold text-gold-light outline-none hover:bg-white/5 focus-visible:ring-[3px] focus-visible:ring-gold-light/50 sm:hidden"
+          aria-expanded={showAll}
+          aria-controls="history-events"
+          onClick={() => setShowAll(!showAll)}
+        >
+          {showAll ? 'ย่อประวัติ' : `ดูประวัติอีก ${earlier} รายการ`}
+          <ChevronDown size={16} className={cn('transition-transform', showAll && 'rotate-180')} aria-hidden="true" />
+        </button>
+      )}
+    </section>
   )
 }

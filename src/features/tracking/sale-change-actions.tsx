@@ -104,11 +104,11 @@ export function SaleChangeActions({ job, onSessionExpired }: { job: TrackingJob;
 
   return (
     <>
-      <section aria-labelledby={headingId} className="rounded-2xl border bg-card p-5 sm:p-6">
+      <section aria-labelledby={headingId} className="panel-night p-5 sm:p-7">
         {pending ? (
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 lg:flex-col lg:items-stretch lg:gap-4">
             <div className="flex items-start gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-bronze">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
                 <Clock3 size={19} aria-hidden="true" />
               </span>
               <div>
@@ -119,17 +119,17 @@ export function SaleChangeActions({ job, onSessionExpired }: { job: TrackingJob;
                 </p>
               </div>
             </div>
-            <Button ref={pendingButtonRef} variant="outline" className="w-full sm:w-auto" onClick={(event) => openRequest(pending.kind, event.currentTarget)}>
+            <Button ref={pendingButtonRef} variant="outline" className="w-full sm:w-auto lg:w-full" onClick={(event) => openRequest(pending.kind, event.currentTarget)}>
               ดูคำขอที่ส่ง
             </Button>
           </div>
         ) : (
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+          <div className="flex flex-col gap-4">
             <div>
               <h2 id={headingId} className="font-sans text-base font-medium">ต้องการปรับแผนการขาย?</h2>
               <p className="mt-1 text-sm text-muted-foreground">เลือกสิ่งที่ต้องการให้ทีมงานพิจารณา</p>
             </div>
-            <div className="grid gap-2 sm:flex sm:gap-3">
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
               <Button variant="outline" onClick={(event) => openRequest('BUYOUT', event.currentTarget)}>
                 <Banknote aria-hidden="true" /> เปลี่ยนเป็นขายขาด
               </Button>

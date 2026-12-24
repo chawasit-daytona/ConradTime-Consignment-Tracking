@@ -19,27 +19,11 @@ export function formatShortDate(value: string, withTime = false) {
   }).format(date)
 }
 
-/** Date and time for two short lines on narrow screens, such as "28 ต.ค. 69" and "10:00". */
-export function formatStackedDate(value: string) {
-  const date = parseDate(value)
-  if (!date) return { date: NOT_SPECIFIED, time: '' }
-  const format = (options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat('th-TH', { timeZone: TIME_ZONE, ...options }).format(date)
-  return {
-    date: format({ day: 'numeric', month: 'short', year: '2-digit' }),
-    time: format({ hour: '2-digit', minute: '2-digit' }),
-  }
-}
-
-/** Thai date joined by dashes, such as "10-ต.ค.-2569". */
-export function formatDashedDate(value: string) {
+/** Day and month only, such as "15 ต.ค.", where the full date is given nearby. */
+export function formatDayMonth(value: string) {
   const date = parseDate(value)
   if (!date) return NOT_SPECIFIED
-  return new Intl.DateTimeFormat('th-TH', { day: 'numeric', month: 'short', year: 'numeric', timeZone: TIME_ZONE })
-    .formatToParts(date)
-    .filter((part) => part.type !== 'literal')
-    .map((part) => part.value)
-    .join('-')
+  return new Intl.DateTimeFormat('th-TH', { day: 'numeric', month: 'short', timeZone: TIME_ZONE }).format(date)
 }
 
 /** Long Thai date and time used inside evidence documents. */

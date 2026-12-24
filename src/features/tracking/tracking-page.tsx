@@ -1,19 +1,21 @@
 import { useState } from 'react'
-import { ArrowLeft, Check, ChevronRight, Info } from 'lucide-react'
+import { Check, ChevronRight, Info, LogOut } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
+import { Button } from '@/components/ui/button'
 import { EvidenceDialog } from '@/features/evidence/evidence-dialog'
 import { trackingAdapter } from '@/data'
 import type { TrackingSessionState } from '@/hooks/use-tracking-session'
 import { cn } from '@/lib/utils'
-import { ConsignmentOverview } from './consignment-overview'
 import { DemoControls } from './demo-controls'
-import { FinanceCard } from './finance-card'
+import { JobDocuments } from './job-documents'
 import { JobTimeline } from './job-timeline'
+import { ProgressPanel } from './progress-panel'
 import { SaleChangeActions } from './sale-change-actions'
 import { SwitchJob } from './switch-job'
 import { TrackingSkeleton } from './tracking-skeleton'
 import { useTrackingPage } from './use-tracking-page'
+import { WatchSummary } from './watch-summary'
 
 type TrackingPageProps = Pick<TrackingSessionState, 'job' | 'setJob' | 'requestCode' | 'signIn' | 'openDemo' | 'switchJob' | 'signOut'> & {
   /** Opens the contact dialog, from the code step of opening another job. */
@@ -27,15 +29,15 @@ export function TrackingPage({ job, setJob, requestCode, signIn, openDemo, switc
   if (!job) return <TrackingSkeleton />
 
   return (
-    <div className="bg-muted/50 pt-8 pb-20 md:pt-10">
+    <div className="theme-night pt-6 pb-20 md:pt-8">
       <div className="container-page space-y-6 md:space-y-8">
         {/*
-          One row: where you are, ending with this job's tracking code, and the way to another job. On phones the
-          home crumb goes (the logo leads home) and the button keeps only its icon, so the row still fits; while
-          the tracking code field is open it covers the row below lg, and the breadcrumb fades out under it.
+          One row: where you are, and the way to another job. On phones the home crumb goes (the logo leads home),
+          so the row still fits; while the tracking code field is open it covers the row below lg, and the
+          breadcrumb fades out under it.
         */}
         <header className="relative flex items-center justify-between gap-x-3 sm:gap-x-4">
-          {/* No visible title: the breadcrumb and the overview card say where you are; screen readers still get one. */}
+          {/* No visible title: the breadcrumb and the watch's name say where you are; screen readers still get one. */}
           <h1 className="sr-only">ติดตามฝากขาย {job.trackingCode}</h1>
           <nav
             aria-label="breadcrumb"
@@ -49,9 +51,7 @@ export function TrackingPage({ job, setJob, requestCode, signIn, openDemo, switc
               <li aria-hidden="true" className="max-sm:hidden"><ChevronRight size={14} /></li>
               <li><Link to="/#tracking-form" className="hover:text-foreground">ค้นหาฝากขาย</Link></li>
               <li aria-hidden="true"><ChevronRight size={14} /></li>
-              <li aria-current="page" className="text-foreground">
-                ติดตามฝากขาย <span className="ms-1 font-medium tracking-wide tabular-nums">{job.trackingCode}</span>
-              </li>
+              <li aria-current="page" className="text-foreground">ติดตามฝากขาย</li>
             </ol>
           </nav>
           <SwitchJob
@@ -67,7 +67,7 @@ export function TrackingPage({ job, setJob, requestCode, signIn, openDemo, switc
         </header>
 
         {page.error && (
-          <div className="flex items-start gap-3 rounded-xl border border-bronze/25 bg-accent px-4 py-3 text-sm text-accent-foreground" role="alert">
+          <div className="flex items-start gap-3 rounded-[12px] border border-gold-light/25 bg-accent px-4 py-3 text-sm text-accent-foreground" role="alert">
             <Info size={17} className="mt-0.5 shrink-0" aria-hidden="true" />
             <span className="flex-1">{page.error}</span>
             <button type="button" className="shrink-0 font-medium underline underline-offset-4 disabled:opacity-50" disabled={page.busy} onClick={() => void page.refresh()}>
@@ -76,24 +76,31 @@ export function TrackingPage({ job, setJob, requestCode, signIn, openDemo, switc
           </div>
         )}
 
-        <ConsignmentOverview job={job} />
+        <WatchSummary job={job} />
+        <ProgressPanel job={job} busy={page.busy} refreshing={page.refreshing} onRefresh={() => void page.refresh()} />
 
-        <SaleChangeActions
-          // Opening the same demo again starts a fresh session, even though its tracking code stays the same.
-          key={`${job.trackingCode}:${trackingAdapter.currentSession()?.expiresAt ?? ''}`}
-          job={job}
-          onSessionExpired={() => signOut(true)}
-        />
-
-        {/* Once there is money to report it comes before the history, and the timeline takes the full width below. */}
-        {job.finance && <FinanceCard job={job} finance={job.finance} />}
-
-        <JobTimeline
-          job={job}
-          busy={page.busy}
-          openingId={page.openingId}
-          onOpenEvidence={(attachment, event, opener) => void page.openEvidence(attachment, event, opener)}
-        />
+        {/*
+          The history takes the wide column from lg, with the documents beside it and as tall; below that they
+          stack, history first. A request about the sale, where one can be made, follows the documents.
+        */}
+        <div className="grid gap-6 md:gap-8 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+          <JobTimeline job={job} />
+          <div className="flex min-w-0 flex-col gap-6 md:gap-8">
+            <JobDocuments
+              className="lg:flex-1"
+              job={job}
+              busy={page.busy}
+              openingId={page.openingId}
+              onOpenEvidence={(attachment, event, opener) => void page.openEvidence(attachment, event, opener)}
+            />
+            <SaleChangeActions
+              // Opening the same demo again starts a fresh session, even though its tracking code stays the same.
+              key={`${job.trackingCode}:${trackingAdapter.currentSession()?.expiresAt ?? ''}`}
+              job={job}
+              onSessionExpired={() => signOut(true)}
+            />
+          </div>
+        </div>
 
         {job.demoScenario && (
           <DemoControls
@@ -105,13 +112,9 @@ export function TrackingPage({ job, setJob, requestCode, signIn, openDemo, switc
           />
         )}
 
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
-          onClick={(event) => { event.preventDefault(); signOut() }}
-        >
-          <ArrowLeft size={15} aria-hidden="true" /> กลับไปหน้าค้นหา
-        </Link>
+        <Button variant="ghost" className="-ms-5 text-muted-foreground hover:text-foreground" onClick={() => signOut()}>
+          <LogOut aria-hidden="true" /> ออกจากระบบ
+        </Button>
       </div>
 
       {page.toast && (

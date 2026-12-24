@@ -17,7 +17,7 @@ export function DemoControls({ current, busy, onChooseScenario, onSimulateRefres
   return (
     <section
       aria-label="ทดลองสถานะตัวอย่าง"
-      className="flex flex-col gap-5 rounded-2xl border border-dashed border-input bg-muted/70 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between"
+      className="flex flex-col gap-5 rounded-[20px] border border-dashed border-input bg-muted/70 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between"
     >
       <div className="flex items-center gap-3">
         <FlaskConical size={18} className="shrink-0 text-muted-foreground" aria-hidden="true" />
