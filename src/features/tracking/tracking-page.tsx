@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, Check, ChevronRight, Info, LoaderCircle } from 'lucide-react'
+import { ArrowLeft, Check, ChevronRight, Info } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 import { EvidenceDialog } from '@/features/evidence/evidence-dialog'
@@ -12,6 +12,7 @@ import { FinanceCard } from './finance-card'
 import { JobTimeline } from './job-timeline'
 import { SaleChangeActions } from './sale-change-actions'
 import { SwitchJob } from './switch-job'
+import { TrackingSkeleton } from './tracking-skeleton'
 import { useTrackingPage } from './use-tracking-page'
 
 type TrackingPageProps = Pick<TrackingSessionState, 'job' | 'setJob' | 'requestCode' | 'signIn' | 'openDemo' | 'switchJob' | 'signOut'> & {
@@ -23,14 +24,7 @@ export function TrackingPage({ job, setJob, requestCode, signIn, openDemo, switc
   const page = useTrackingPage({ job, setJob, openDemo, signOut })
   const [switching, setSwitching] = useState(false)
 
-  if (!job) {
-    return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 text-muted-foreground" role="status">
-        <LoaderCircle className="animate-spin" aria-hidden="true" />
-        <p>กำลังเปิดงานฝากขายของคุณ</p>
-      </div>
-    )
-  }
+  if (!job) return <TrackingSkeleton />
 
   return (
     <div className="bg-muted/50 pt-8 pb-20 md:pt-10">
