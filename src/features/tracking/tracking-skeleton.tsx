@@ -22,7 +22,7 @@ export function TrackingSkeleton() {
             <div className="mt-2.5 h-9 w-3/5 rounded-md bg-navy/15 lg:h-12" />
             <div className="panel-glass mt-4 overflow-hidden rounded-[16px]">
               <div className="grid grid-cols-2 gap-x-6 gap-y-4 px-4 py-4 sm:px-[18px] xl:grid-cols-5">
-                <div className="col-span-2 h-9 w-40 rounded-md bg-navy/15 xl:col-span-1" />
+                <div className="h-9 w-32 rounded-md bg-navy/15 sm:w-40" />
                 {[0, 1, 2].map((detail) => (
                   <div key={detail} className="h-9 w-24 rounded-md bg-navy/8" />
                 ))}
