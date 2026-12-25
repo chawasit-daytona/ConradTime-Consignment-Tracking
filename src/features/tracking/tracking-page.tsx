@@ -4,14 +4,15 @@ import { Link } from 'react-router-dom'
 
 import { Button } from '@/components/ui/button'
 import { EvidenceDialog } from '@/features/evidence/evidence-dialog'
-import { trackingAdapter } from '@/data'
+import { StarBackdrop } from '@/features/search/star-backdrop'
+import { isDemoMode, trackingAdapter } from '@/data'
 import type { TrackingSessionState } from '@/hooks/use-tracking-session'
 import { cn } from '@/lib/utils'
 import { DemoControls } from './demo-controls'
-import { JobDocuments } from './job-documents'
+import { documentsOf, JobDocuments } from './job-documents'
 import { JobTimeline } from './job-timeline'
-import { ProgressPanel } from './progress-panel'
 import { SaleChangeActions } from './sale-change-actions'
+import { canRequestDemoSaleChange } from './sale-change-demo'
 import { SwitchJob } from './switch-job'
 import { TrackingSkeleton } from './tracking-skeleton'
 import { useTrackingPage } from './use-tracking-page'
@@ -27,9 +28,13 @@ export function TrackingPage({ job, setJob, requestCode, signIn, openDemo, switc
   const [switching, setSwitching] = useState(false)
 
   if (!job) return <TrackingSkeleton />
+  // Beside the history: the job's documents and, in the demo, a request about the sale. A job with neither has no side column.
+  const hasSideColumn = documentsOf(job).length > 0 || (isDemoMode && canRequestDemoSaleChange(job))
 
   return (
-    <div className="theme-night pt-6 pb-20 md:pt-8">
+    <div className="relative isolate pt-6 pb-20 md:pt-8">
+      {/* The homepage's white satin and watermark stars, down to the footer; the panels on it are the same glass as its cards. */}
+      <StarBackdrop />
       <div className="container-page space-y-6 md:space-y-8">
         {/*
           One row: where you are, and the way to another job. On phones the home crumb goes (the logo leads home),
@@ -67,7 +72,7 @@ export function TrackingPage({ job, setJob, requestCode, signIn, openDemo, switc
         </header>
 
         {page.error && (
-          <div className="flex items-start gap-3 rounded-[12px] border border-gold-light/25 bg-accent px-4 py-3 text-sm text-accent-foreground" role="alert">
+          <div className="flex items-start gap-3 rounded-[12px] border border-bronze/25 bg-accent px-4 py-3 text-sm text-accent-foreground" role="alert">
             <Info size={17} className="mt-0.5 shrink-0" aria-hidden="true" />
             <span className="flex-1">{page.error}</span>
             <button type="button" className="shrink-0 font-medium underline underline-offset-4 disabled:opacity-50" disabled={page.busy} onClick={() => void page.refresh()}>
@@ -76,30 +81,32 @@ export function TrackingPage({ job, setJob, requestCode, signIn, openDemo, switc
           </div>
         )}
 
-        <WatchSummary job={job} />
-        <ProgressPanel job={job} busy={page.busy} refreshing={page.refreshing} onRefresh={() => void page.refresh()} />
+        <WatchSummary job={job} busy={page.busy} refreshing={page.refreshing} onRefresh={() => void page.refresh()} />
 
         {/*
           The history takes the wide column from lg, with the documents beside it and as tall; below that they
           stack, history first. A request about the sale, where one can be made, follows the documents.
+          With neither, the history takes the whole row.
         */}
-        <div className="grid gap-6 md:gap-8 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+        <div className={cn('grid gap-6 md:gap-8', hasSideColumn && 'lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]')}>
           <JobTimeline job={job} />
-          <div className="flex min-w-0 flex-col gap-6 md:gap-8">
-            <JobDocuments
-              className="lg:flex-1"
-              job={job}
-              busy={page.busy}
-              openingId={page.openingId}
-              onOpenEvidence={(attachment, event, opener) => void page.openEvidence(attachment, event, opener)}
-            />
-            <SaleChangeActions
-              // Opening the same demo again starts a fresh session, even though its tracking code stays the same.
-              key={`${job.trackingCode}:${trackingAdapter.currentSession()?.expiresAt ?? ''}`}
-              job={job}
-              onSessionExpired={() => signOut(true)}
-            />
-          </div>
+          {hasSideColumn && (
+            <div className="flex min-w-0 flex-col gap-6 md:gap-8">
+              <JobDocuments
+                className="lg:flex-1"
+                job={job}
+                busy={page.busy}
+                openingId={page.openingId}
+                onOpenEvidence={(attachment, event, opener) => void page.openEvidence(attachment, event, opener)}
+              />
+              <SaleChangeActions
+                // Opening the same demo again starts a fresh session, even though its tracking code stays the same.
+                key={`${job.trackingCode}:${trackingAdapter.currentSession()?.expiresAt ?? ''}`}
+                job={job}
+                onSessionExpired={() => signOut(true)}
+              />
+            </div>
+          )}
         </div>
 
         {job.demoScenario && (

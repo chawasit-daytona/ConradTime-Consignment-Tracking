@@ -218,48 +218,24 @@
 }
 
 /*
- * The tracking page at night: the same token names on a near-black navy, so
- * the buttons, badges and fields inside follow it without classes of their
- * own. Dialogs open outside this element and keep the light palette.
+ * A panel on the tracking page, over the homepage's white satin: the same
+ * liquid glass as the homepage's cards (blur, a pale fill, a dark hairline and
+ * a white highlight inside the top edge), with softer corners. The fill is a
+ * little denser than a card's, because a panel holds long text.
  */
-@utility theme-night {
-  --background: #060b16;
-  --foreground: #ffffff;
-  --card: #0d1830;
-  --card-foreground: #ffffff;
-  --primary: #e3d4b0;
-  --primary-foreground: #0f1c32;
-  --secondary: rgb(255 255 255 / 0.08);
-  --secondary-foreground: #ffffff;
-  --muted: rgb(255 255 255 / 0.07);
-  --muted-foreground: rgb(255 255 255 / 0.74);
-  --accent: rgb(227 212 176 / 0.12);
-  --accent-foreground: #e3d4b0;
-  --destructive: #ffa59c;
-  --success: #86d4a8;
-  --border: rgb(227 212 176 / 0.16);
-  --input: rgb(227 212 176 / 0.32);
-  --ring: #e3d4b0;
-
-  color: var(--foreground);
-  /* A warm glow behind the photograph and a cool one down the right edge, over the ground. */
-  background:
-    radial-gradient(1100px 640px at 14% -110px, rgb(157 123 92 / 0.2), transparent 62%),
-    radial-gradient(900px 700px at 104% 470px, rgb(34 58 104 / 0.5), transparent 66%),
-    var(--background);
-
-  & ::selection {
-    background-color: rgb(227 212 176 / 0.3);
-    color: #ffffff;
-  }
-}
-
-/* A panel on the night ground: a gold hairline, soft corners, a shade lighter than the page. */
-@utility panel-night {
-  border: 1px solid rgb(227 212 176 / 0.22);
+@utility panel-glass {
+  -webkit-backdrop-filter: blur(50px);
+  backdrop-filter: blur(50px);
+  border: 1px solid rgb(0 0 0 / 0.1);
   border-radius: 20px;
-  background: linear-gradient(180deg, rgb(18 30 54 / 0.86) 0%, rgb(9 16 30 / 0.86) 100%);
-  box-shadow: 0 30px 70px rgb(0 0 0 / 0.4);
+  background-color: rgb(255 255 255 / 0.42);
+  box-shadow:
+    inset 0 4px 4px 0 rgb(255 255 255 / 0.25),
+    0 18px 50px -24px rgb(12 35 64 / 0.25);
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: rgb(255 255 255 / 0.95);
+  }
 }
 
 /* Hairline frame inset from the edge, used on navy brand panels. */

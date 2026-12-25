@@ -132,7 +132,7 @@ export function SwitchJob({ currentCode, ownerEmail, open, onOpenChange, switchJ
           <div className="relative min-w-0 flex-1">
             <Input
               ref={inputRef}
-              className="h-9 rounded-full bg-card ps-9 tracking-wide"
+              className="h-9 rounded-full border-black/10 bg-white/70 ps-9 tracking-wide"
               value={code}
               onChange={(event) => { setCode(event.target.value.toUpperCase()); setError(null) }}
               onKeyDown={(event) => { if (event.key === 'Escape') close(true) }}

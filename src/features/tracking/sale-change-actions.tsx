@@ -104,7 +104,7 @@ export function SaleChangeActions({ job, onSessionExpired }: { job: TrackingJob;
 
   return (
     <>
-      <section aria-labelledby={headingId} className="panel-night p-5 sm:p-7">
+      <section aria-labelledby={headingId} className="panel-glass p-5 sm:p-7">
         {pending ? (
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 lg:flex-col lg:items-stretch lg:gap-4">
             <div className="flex items-start gap-3">

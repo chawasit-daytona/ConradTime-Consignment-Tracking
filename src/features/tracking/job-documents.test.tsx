@@ -29,11 +29,10 @@ describe('documents panel', () => {
     expect((render(job).match(/<button /g) ?? [])).toHaveLength(job.attachments.length)
   })
 
-  it('says so when the job has nothing to open yet', () => {
+  it('has no panel while the job has nothing to open', () => {
     const job: TrackingJob = { ...getDemoJobFixture('listed'), attachments: [] }
-    const html = render(job)
-    expect(html).toContain('ยังไม่มีเอกสารให้เปิดดู')
-    expect(html).not.toContain('<button')
+    expect(documentsOf(job)).toEqual([])
+    expect(render(job)).toBe('')
   })
 })
 

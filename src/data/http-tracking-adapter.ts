@@ -7,13 +7,12 @@ import type {
   TrackingSession,
   TrackingSessionInput,
 } from '../types/tracking';
+import { ILLUSTRATIVE_IMAGES } from './illustrative-images';
 import { tabSessionStorage, TrackingAdapterError, type TrackingAdapterErrorCode } from './mock-tracking-adapter';
 
 const API = '/api/tracking';
 /** Not a credential: only when the HttpOnly session cookie expires, so a reload knows to load the job again. */
 const STORAGE_KEY = 'ct-tracking-session-expiry';
-/** Shown beside the details until the ERP publishes a photograph of the watch itself. */
-const ILLUSTRATIVE_IMAGE = '/images/watch-editorial.jpg';
 const ADAPTER_ERRORS: TrackingAdapterErrorCode[] = ['AUTH_FAILED', 'SESSION_EXPIRED', 'NOT_FOUND', 'OTP_REQUIRED', 'RATE_LIMITED'];
 
 type SessionStore = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -23,7 +22,8 @@ export function toTrackingJob(projection: TrackingProjection): TrackingJob {
   if (projection?.schemaVersion !== '0') throw new Error('Unsupported tracking snapshot');
   return {
     ...projection,
-    watch: { ...projection.watch, imageUrl: ILLUSTRATIVE_IMAGE },
+    // Shown beside the details until the ERP publishes a photograph of the watch itself.
+    watch: { ...projection.watch, imageUrl: ILLUSTRATIVE_IMAGES[0]!, imageUrls: ILLUSTRATIVE_IMAGES },
     attachments: projection.attachments.map((attachment) => ({ ...attachment, assetUrl: null })),
     isDemo: false,
     demoScenario: null,

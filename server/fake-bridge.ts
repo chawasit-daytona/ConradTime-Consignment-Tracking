@@ -26,7 +26,7 @@ export interface FakeFile {
 function toProjection(trackingCode: string): TrackingProjection {
   const scenario = demoScenarios.find((item) => item.trackingCode === trackingCode)!
   const { isDemo: _isDemo, demoScenario: _demoScenario, watch, attachments: _attachments, timeline, ...job } = getDemoJobFixture(scenario.key)
-  const { imageUrl: _imageUrl, ...publishedWatch } = watch
+  const { imageUrl: _imageUrl, imageUrls: _imageUrls, ...publishedWatch } = watch
   return { ...job, watch: publishedWatch, timeline: timeline.map((event) => ({ ...event, attachmentIds: [] })), attachments: [] }
 }
 

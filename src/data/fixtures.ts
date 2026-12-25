@@ -11,6 +11,7 @@ import type {
   TrackingFinance,
   TrackingJob,
 } from '../types/tracking.js';
+import { ILLUSTRATIVE_IMAGES } from './illustrative-images.js';
 
 /** Two fictional owners: most demo jobs belong to the first, the exceptions to the second. */
 const OWNER_A = { ownerId: 'demo-owner-a', ownerEmail: 'somchai.demo@example.com' };
@@ -289,7 +290,8 @@ function buildJob(scenario: DemoScenario): TrackingJob {
       reference: '126334',
       serialMasked: '••••2345',
       imageAttachmentId: null,
-      imageUrl: '/images/watch-editorial.jpg',
+      imageUrl: ILLUSTRATIVE_IMAGES[0]!,
+      imageUrls: ILLUSTRATIVE_IMAGES,
     },
     currentStatus: status,
     statusLabel: scenario.key === 'reversed' ? 'อยู่ระหว่างตรวจสอบยอดจ่าย' : statusLabels[status],

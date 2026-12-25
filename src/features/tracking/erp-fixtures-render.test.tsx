@@ -6,7 +6,6 @@ import type { TrackingProjection } from '@/types/tracking'
 
 import { JobDocuments } from './job-documents'
 import { JobTimeline } from './job-timeline'
-import { ProgressPanel } from './progress-panel'
 import { WatchSummary } from './watch-summary'
 
 // The ERP's own answers (fixtures/erp, written by the ERP's tests), shown as
@@ -24,11 +23,11 @@ describe('the tracking page parts with what the ERP sends', () => {
   })
 
   it.each(jobs)('%s: the watch, progress, history and documents show without demo wording', (_name, job) => {
-    const watch = renderToStaticMarkup(<WatchSummary job={job} />)
-    const progress = renderToStaticMarkup(<ProgressPanel job={job} busy={false} refreshing={false} onRefresh={() => {}} />)
+    // The watch's card holds its details and, under them, the progress.
+    const watch = renderToStaticMarkup(<WatchSummary job={job} busy={false} refreshing={false} onRefresh={() => {}} />)
     const history = renderToStaticMarkup(<JobTimeline job={job} />)
     const documents = renderToStaticMarkup(<JobDocuments job={job} busy={false} openingId={null} onOpenEvidence={() => {}} />)
-    const shown = visibleText(watch + progress + history + documents)
+    const shown = visibleText(watch + history + documents)
 
     expect(shown).toContain(job.trackingCode)
     expect(shown).toContain(job.watch.reference)

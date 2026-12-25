@@ -131,6 +131,8 @@ export interface TrackingJob extends Omit<TrackingProjection, 'watch' | 'attachm
   watch: TrackingProjection['watch'] & {
     /** Illustrative image shown beside the details, not a photograph of the customer's watch. */
     imageUrl: string;
+    /** Every illustrative image, the main one (imageUrl) first; the page lays them out as a pile of photographs. */
+    imageUrls: string[];
   };
   attachments: TrackingAttachment[];
   /** True for the built-in demo data, whose wording says it is a sample. */

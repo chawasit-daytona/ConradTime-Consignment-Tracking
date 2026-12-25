@@ -28,7 +28,7 @@ export function JobTimeline({ job, className }: { job: TrackingJob; className?: 
   const earlier = events.length - EVENTS_ON_PHONES
 
   return (
-    <section aria-labelledby="history" className={cn('panel-night px-5 pt-5.5 pb-4 sm:px-8 sm:pt-7', className)}>
+    <section aria-labelledby="history" className={cn('panel-glass px-5 pt-5.5 pb-4 sm:px-8 sm:pt-7', className)}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
         <h2 id="history" className="text-[22px] leading-snug font-medium sm:text-2xl">ประวัติทั้งหมด</h2>
         <p className="text-[13px] text-muted-foreground">
@@ -45,7 +45,7 @@ export function JobTimeline({ job, className }: { job: TrackingJob; className?: 
             <li
               key={event.eventId}
               className={cn(
-                'border-t py-3.5 first:border-t-0 sm:grid sm:grid-cols-[9.5rem_minmax(0,1fr)_auto] sm:items-baseline sm:gap-x-5',
+                'border-t border-black/8 py-3.5 first:border-t-0 sm:grid sm:grid-cols-[9.5rem_minmax(0,1fr)_auto] sm:items-baseline sm:gap-x-5',
                 !showAll && index >= EVENTS_ON_PHONES && 'max-sm:hidden',
               )}
               aria-current={index === 0 ? 'step' : undefined}
@@ -55,7 +55,7 @@ export function JobTimeline({ job, className }: { job: TrackingJob; className?: 
                   {formatShortDate(event.occurredAt, true)} น.
                 </time>
                 <p className="flex items-baseline gap-2 text-[13px] text-muted-foreground sm:order-3">
-                  {event.stage && <span aria-hidden="true" className="font-display text-base leading-none text-gold-light">{stageNumerals[event.stage]}</span>}
+                  {event.stage && <span aria-hidden="true" className="font-display text-base leading-none text-bronze">{stageNumerals[event.stage]}</span>}
                   {event.stage ? stageLabels[event.stage] : 'รายการอื่น'}
                 </p>
               </div>
@@ -64,7 +64,7 @@ export function JobTimeline({ job, className }: { job: TrackingJob; className?: 
                   <h3
                     className={cn(
                       'font-sans text-[15px] leading-normal font-semibold',
-                      index === 0 && 'text-gold-light',
+                      index === 0 && 'text-bronze',
                       isCorrected && 'font-medium text-muted-foreground line-through',
                     )}
                   >
@@ -83,7 +83,7 @@ export function JobTimeline({ job, className }: { job: TrackingJob; className?: 
       {earlier > 0 && (
         <button
           type="button"
-          className="mt-1.5 mb-1 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-gold-light/50 text-[15px] font-semibold text-gold-light outline-none hover:bg-white/5 focus-visible:ring-[3px] focus-visible:ring-gold-light/50 sm:hidden"
+          className="mt-1.5 mb-1 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-gold/50 bg-white/40 text-[15px] font-semibold text-bronze outline-none hover:bg-white/70 focus-visible:ring-[3px] focus-visible:ring-ring/40 sm:hidden"
           aria-expanded={showAll}
           aria-controls="history-events"
           onClick={() => setShowAll(!showAll)}

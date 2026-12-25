@@ -88,6 +88,7 @@ describe('the HTTP tracking adapter', () => {
     const job = await adapter.getJob();
     expect(job).toMatchObject({ trackingCode: A1, isDemo: false, demoScenario: null, ownerEmailMasked: 's•••@example.com' });
     expect(job.watch.imageUrl).toBe('/images/watch-editorial.jpg');
+    expect(job.watch.imageUrls[0]).toBe(job.watch.imageUrl);
     // As the ERP publishes today: no files until the shop allows evidence kinds.
     expect(job.attachments).toEqual([]);
   });
