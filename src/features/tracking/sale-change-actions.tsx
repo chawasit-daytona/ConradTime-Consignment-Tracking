@@ -1,6 +1,6 @@
 import { useId, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Banknote, Check, Clock3, Info, TrendingDown } from 'lucide-react'
+import { Banknote, Check, Clock3, Info, Tag, TrendingDown } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label'
 import { isDemoMode, trackingAdapter } from '@/data'
 import { tabSessionStorage } from '@/data/mock-tracking-adapter'
 import { formatAmount, formatShortDate } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import type { TrackingJob } from '@/types/tracking'
 import {
   canRequestDemoSaleChange,
@@ -23,8 +24,42 @@ const requestLabels: Record<SaleChangeKind, string> = {
   REDUCE_PRICE: 'ขอปรับลดราคาฝากขาย',
 }
 
-/** Demo requests are separate from the ERP snapshot: no price, status or financial data is changed. */
-export function SaleChangeActions({ job, onSessionExpired }: { job: TrackingJob; onSessionExpired: () => void }) {
+/** The same requests in the few words the capsule has room for. */
+const shortLabels: Record<SaleChangeKind, string> = {
+  BUYOUT: 'ขอขายขาด',
+  REDUCE_PRICE: 'ขอปรับราคา',
+}
+
+/** One half of the navy capsule. */
+const half = 'flex h-full flex-1 cursor-pointer items-center justify-center gap-2 px-5 text-sm font-semibold whitespace-nowrap outline-none transition-colors hover:bg-white/10 focus-visible:ring-[3px] focus-visible:ring-ring/60 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-transparent'
+
+/**
+ * Whether a job has these requests to offer: the demo only, and only while
+ * its sale can still be changed. The live API has no request endpoint or
+ * asking-price field yet.
+ */
+export function saleChangeAvailable(job: TrackingJob): boolean {
+  return isDemoMode && canRequestDemoSaleChange(job)
+}
+
+interface SaleChangeActionsProps {
+  job: TrackingJob
+  onSessionExpired: () => void
+  className?: string
+}
+
+/**
+ * The two requests an owner can make about the sale, for the head of the
+ * history: one navy capsule in two halves, a new price and an outright sale.
+ * Either opens the form for it. Once a request is in, the capsule turns pale
+ * and says which request is waiting, with the way to read it again. It is as
+ * wide as its row until md, where it takes the width of its words; the waiting
+ * capsule says its two facts on two lines until then, so neither is cut short.
+ *
+ * Demo requests are separate from the ERP snapshot: no price, status or
+ * financial data is changed, and nothing here may claim it reached staff.
+ */
+export function SaleChangeActions({ job, onSessionExpired, className }: SaleChangeActionsProps) {
   const id = useId()
   const store = useMemo(() => createDemoSaleChangeStore(tabSessionStorage(), () => trackingAdapter.currentSession()), [])
   const [pending, setPending] = useState<DemoSaleChangeRequest | null>(() => job.isDemo ? store.get(job.trackingCode) : null)
@@ -39,14 +74,12 @@ export function SaleChangeActions({ job, onSessionExpired }: { job: TrackingJob;
   const openerRef = useRef<HTMLButtonElement | null>(null)
   const pendingButtonRef = useRef<HTMLButtonElement>(null)
   const askingPrice = getDemoAskingPrice(job)
-  const headingId = `${id}-heading`
   const priceId = `${id}-price`
   const priceHintId = `${id}-price-hint`
   const noteId = `${id}-note`
   const errorId = `${id}-error`
 
-  // The live API has no request endpoint or asking-price field yet; the demo must never claim staff delivery.
-  if (!isDemoMode || !canRequestDemoSaleChange(job)) return null
+  if (!saleChangeAvailable(job)) return null
 
   const openRequest = (nextKind: SaleChangeKind, opener: HTMLButtonElement) => {
     if (!trackingAdapter.currentSession()) {
@@ -104,42 +137,46 @@ export function SaleChangeActions({ job, onSessionExpired }: { job: TrackingJob;
 
   return (
     <>
-      <section aria-labelledby={headingId} className="panel-glass p-5 sm:p-7">
-        {pending ? (
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 lg:flex-col lg:items-stretch lg:gap-4">
-            <div className="flex items-start gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
-                <Clock3 size={19} aria-hidden="true" />
-              </span>
-              <div>
-                <h2 id={headingId} className="font-sans text-base font-medium">{requestLabels[pending.kind]}</h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  คำขอตัวอย่าง · รอเจ้าหน้าที่ตรวจสอบ
-                  {pending.requestedPrice !== null && <span className="mt-1 block tabular-nums">ราคาขายที่เสนอ {formatAmount(String(pending.requestedPrice))} บาท</span>}
-                </p>
-              </div>
-            </div>
-            <Button ref={pendingButtonRef} variant="outline" className="w-full sm:w-auto lg:w-full" onClick={(event) => openRequest(pending.kind, event.currentTarget)}>
-              ดูคำขอที่ส่ง
-            </Button>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-4">
-            <div>
-              <h2 id={headingId} className="font-sans text-base font-medium">ต้องการปรับแผนการขาย?</h2>
-              <p className="mt-1 text-sm text-muted-foreground">เลือกสิ่งที่ต้องการให้ทีมงานพิจารณา</p>
-            </div>
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
-              <Button variant="outline" onClick={(event) => openRequest('BUYOUT', event.currentTarget)}>
-                <Banknote aria-hidden="true" /> เปลี่ยนเป็นขายขาด
-              </Button>
-              <Button variant="outline" disabled={askingPrice === null} onClick={(event) => openRequest('REDUCE_PRICE', event.currentTarget)}>
-                <TrendingDown aria-hidden="true" /> ปรับลดราคา
-              </Button>
-            </div>
-          </div>
-        )}
-      </section>
+      {pending ? (
+        <div
+          role="group"
+          aria-label="คำขอปรับแผนการขาย"
+          className={cn('flex h-[46px] w-full items-center rounded-full border border-gold/40 bg-gold/10 text-bronze md:h-10 md:w-auto', className)}
+        >
+          {/* Two short lines until md, where the row has room for them as one. */}
+          <p className="flex min-w-0 flex-1 items-center gap-2 ps-3.5 pe-2 text-[13px] leading-tight font-medium md:pe-3 md:text-[13.5px]">
+            <Clock3 size={16} className="shrink-0" aria-hidden="true" />
+            <span className="min-w-0 md:truncate">
+              <span className="block truncate md:inline">{shortLabels[pending.kind]} (ตัวอย่าง)</span>
+              <span aria-hidden="true" className="max-md:hidden"> · </span>
+              <span className="block truncate text-xs font-normal md:inline md:text-[13.5px] md:font-medium">รอตรวจสอบ</span>
+            </span>
+          </p>
+          <span aria-hidden="true" className="h-[18px] w-px shrink-0 bg-gold/40" />
+          <button
+            ref={pendingButtonRef}
+            type="button"
+            className="h-full shrink-0 cursor-pointer rounded-r-full ps-2.5 pe-4 text-[13.5px] font-semibold whitespace-nowrap outline-none transition-colors hover:bg-gold/10 focus-visible:ring-[3px] focus-visible:ring-ring/40 md:ps-3.5 md:pe-[18px] md:text-sm"
+            onClick={(event) => openRequest(pending.kind, event.currentTarget)}
+          >
+            ดูคำขอ
+          </button>
+        </div>
+      ) : (
+        <div
+          role="group"
+          aria-label="ปรับแผนการขาย"
+          className={cn('flex h-[46px] w-full items-center rounded-full bg-navy text-white shadow-[0_10px_20px_-12px_rgb(15_28_50/0.7)] md:h-10 md:w-auto', className)}
+        >
+          <button type="button" className={cn(half, 'rounded-l-full')} disabled={askingPrice === null} onClick={(event) => openRequest('REDUCE_PRICE', event.currentTarget)}>
+            <Tag size={16} className="shrink-0 text-gold-light" aria-hidden="true" /> ปรับราคา
+          </button>
+          <span aria-hidden="true" className="h-[18px] w-px shrink-0 bg-white/25" />
+          <button type="button" className={cn(half, 'rounded-r-full')} onClick={(event) => openRequest('BUYOUT', event.currentTarget)}>
+            <Banknote size={16} className="shrink-0 text-gold-light" aria-hidden="true" /> ขายขาด
+          </button>
+        </div>
+      )}
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent

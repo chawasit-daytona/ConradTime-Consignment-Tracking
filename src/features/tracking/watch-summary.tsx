@@ -1,27 +1,21 @@
+import { findWatchBrand } from '@/data/watch-brands'
 import { formatShortDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { TrackingJob } from '@/types/tracking'
+import { BrandTag } from './brand-tag'
 import { JobProgress } from './job-progress'
 import { WatchPhotos } from './watch-photos'
 
-/** Model names longer than this step down a size, so they wrap onto fewer lines. */
+/** Model names longer than this step down a size, so they stay beside the brand on more screens. */
 const LONG_MODEL_NAME = 20
 
-/**
- * Below xl the details are two to a row, the left column a little wider for the Tracking code.
- * From xl they sit on one row: the Tracking code, then a column for each of the others.
- */
-const TWO_COLUMNS = 'grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]'
-
+/** From xl the details sit on one row, a column each; below that they are two to a row. */
 const ONE_ROW: Record<number, string> = {
-  1: 'xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]',
-  2: 'xl:grid-cols-[minmax(0,1.25fr)_repeat(2,minmax(0,1fr))]',
-  3: 'xl:grid-cols-[minmax(0,1.25fr)_repeat(3,minmax(0,1fr))]',
-  4: 'xl:grid-cols-[minmax(0,1.25fr)_repeat(4,minmax(0,1fr))]',
+  1: 'xl:grid-cols-1',
+  2: 'xl:grid-cols-2',
+  3: 'xl:grid-cols-3',
+  4: 'xl:grid-cols-4',
 }
-
-const CELL = 'min-w-0 px-4 py-[11px] sm:px-[18px] sm:py-3'
-const NAME = 'text-[11px] font-medium tracking-[0.03em] text-muted-foreground'
 
 interface WatchSummaryProps {
   job: TrackingJob
@@ -32,28 +26,33 @@ interface WatchSummaryProps {
 
 /**
  * The top of the page, on its white satin: the watch's pictures as a pile of
- * prints, and beside them (under them on phones) its brand, its model, and
- * one glass card. The card's top is a strip of the consignment's fixed
- * details, a small name over each value, the Tracking code first and
- * largest; a detail the job does not have yet, such as a sale date, has no
- * cell. On a narrow card the intake date moves up beside the Tracking code.
- * Under the strip, in the same card, is where the consignment stands.
+ * prints, and beside them (under them on phones) its brand and model on one
+ * line, then one glass card. The brand is its logo in a tag when the shop
+ * supplied one (the tag lifts and leans under a pointer or a finger), and
+ * its name in the model's type when not. The card's top is the consignment's
+ * fixed details, a small name over each value: the intake date and the sale
+ * date, then the reference and the serial. The sale date keeps its cell
+ * before the watch is sold, with a dash where the date will be; any other
+ * detail the job lacks has no cell. Under them, in the same card, is where
+ * the consignment stands. The Tracking code is in the page's breadcrumb, not
+ * here.
  */
 export function WatchSummary({ job, busy, refreshing, onRefresh }: WatchSummaryProps) {
   const { watch } = job
+  const brand = findWatchBrand(watch.brand)
   const intake = job.timeline.find((event) => event.type === 'INTAKE') ?? job.timeline[0]
   // The sale that stands: one a later event corrected does not count.
   const correctedIds = new Set(job.timeline.flatMap((event) => event.correctsEventIds))
   const sale = job.timeline.find((event) => event.type === 'SOLD' && !correctedIds.has(event.eventId))
-  const details = [
-    { label: 'Ref.', value: watch.reference, besideCode: false },
-    { label: 'หมายเลขประจำเรือน', value: watch.serialMasked, besideCode: false },
-    { label: 'วันที่รับฝากขาย', value: intake && formatShortDate(intake.occurredAt), besideCode: true },
-    { label: 'วันที่ขายสำเร็จ', value: sale && formatShortDate(sale.occurredAt), besideCode: false },
-  ].filter(({ value }) => value)
-  // The order below xl, after the Tracking code: the intake date beside the code, then the others as they come.
-  const narrow = [...details].sort((a, b) => Number(b.besideCode) - Number(a.besideCode))
-  const cells = details.length + 1
+  const details: { label: string; value?: string; awaited?: boolean }[] = [
+    { label: 'วันที่รับฝากขาย', value: intake && formatShortDate(intake.occurredAt) },
+    // Always there, beside the intake date: a watch not sold yet has no date to show.
+    { label: 'วันที่ขายสำเร็จ', value: sale && formatShortDate(sale.occurredAt), awaited: true },
+    { label: 'Ref.', value: watch.reference },
+    { label: 'หมายเลขประจำเรือน', value: watch.serialMasked },
+  ].filter(({ value, awaited }) => value || awaited)
+  // Below xl, with an odd number of details the first takes a row alone, and the rest pair up under it.
+  const lead = details.length % 2 === 1
 
   return (
     <section aria-labelledby="watch-name" className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:gap-8 lg:gap-11">
@@ -64,42 +63,50 @@ export function WatchSummary({ job, busy, refreshing, onRefresh }: WatchSummaryP
       />
 
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-medium tracking-[0.34em] text-bronze uppercase">{watch.brand}</p>
         <h2
           id="watch-name"
           className={cn(
-            'mt-0.5 font-display leading-[1.08] font-medium tracking-[0.01em] text-balance break-words',
-            watch.model.length > LONG_MODEL_NAME ? 'text-[32px] lg:text-[40px]' : 'text-[40px] lg:text-[52px]',
+            'flex flex-wrap items-center gap-x-3 gap-y-2 font-display font-medium tracking-[0.01em] lg:gap-x-4',
+            watch.model.length > LONG_MODEL_NAME ? 'text-[26px] sm:text-[32px] lg:text-[40px]' : 'text-[32px] sm:text-[40px] lg:text-[52px]',
+            // After the sizes: cn drops a line height that comes before a font size.
+            'leading-[1.08]',
           )}
         >
-          {watch.model}
+          {brand ? (
+            <BrandTag brand={brand} />
+          ) : (
+            <span className="text-bronze">{watch.brand}</span>
+          )}
+          <span className="min-w-0 break-words">{watch.model}</span>
         </h2>
 
         <div className="panel-glass mt-3.5 overflow-hidden rounded-[16px]">
           <h3 className="sr-only">ข้อมูลนาฬิกา</h3>
-          <dl className={cn('grid', TWO_COLUMNS, ONE_ROW[details.length])}>
-            <div className={CELL}>
-              <dt className={NAME}>เลข Tracking</dt>
-              <dd className="mt-0.5 text-[17px] leading-snug font-bold tracking-[0.04em] break-words tabular-nums">{job.trackingCode}</dd>
-            </div>
-            {details.map((detail) => {
-              // Its place below xl, the Tracking code being 0.
-              const place = narrow.indexOf(detail) + 1
+          <dl className={cn('grid grid-cols-2', ONE_ROW[details.length])}>
+            {details.map(({ label, value }, index) => {
+              // Below xl: a hairline over every row but the first, and before the second of a pair.
+              const firstRow = lead ? index === 0 : index < 2
+              const second = lead ? index > 0 && index % 2 === 0 : index % 2 === 1
               return (
                 <div
-                  key={detail.label}
+                  key={label}
                   className={cn(
-                    CELL,
-                    'border-black/8 xl:border-l',
-                    detail.besideCode ? 'max-xl:order-1' : 'max-xl:order-2',
-                    // Two to a row until xl: a hairline over every row but the first and between each pair, and one left over takes the row.
-                    place >= 2 && 'max-xl:border-t',
-                    place % 2 === 1 && 'max-xl:border-l',
-                    cells % 2 === 1 && place === cells - 1 && 'max-xl:col-span-2',
+                    'min-w-0 border-black/8 px-4 py-[11px] sm:px-[18px] sm:py-3',
+                    index > 0 && 'xl:border-l',
+                    lead && index === 0 && 'max-xl:col-span-2',
+                    !firstRow && 'max-xl:border-t',
+                    second && 'max-xl:border-l',
                   )}
                 >
-                  <dt className={NAME}>{detail.label}</dt>
-                  <dd className="mt-0.5 text-[15px] leading-snug font-semibold break-words tabular-nums">{detail.value}</dd>
+                  <dt className="text-[11px] font-medium tracking-[0.03em] text-muted-foreground">{label}</dt>
+                  <dd className="mt-0.5 text-[15px] leading-snug font-semibold break-words tabular-nums">
+                    {value ?? (
+                      <>
+                        <span aria-hidden="true" className="font-normal text-muted-foreground">—</span>
+                        <span className="sr-only">ยังไม่มีวันที่</span>
+                      </>
+                    )}
+                  </dd>
                 </div>
               )
             })}

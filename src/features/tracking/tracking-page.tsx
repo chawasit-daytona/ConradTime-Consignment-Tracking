@@ -1,19 +1,17 @@
 import { useState } from 'react'
-import { Check, ChevronRight, Info, LogOut } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Check, Info, LogOut } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { EvidenceDialog } from '@/features/evidence/evidence-dialog'
 import { StarBackdrop } from '@/features/search/star-backdrop'
-import { isDemoMode, trackingAdapter } from '@/data'
+import { trackingAdapter } from '@/data'
 import type { TrackingSessionState } from '@/hooks/use-tracking-session'
 import { cn } from '@/lib/utils'
 import { DemoControls } from './demo-controls'
-import { documentsOf, JobDocuments } from './job-documents'
 import { JobTimeline } from './job-timeline'
-import { SaleChangeActions } from './sale-change-actions'
-import { canRequestDemoSaleChange } from './sale-change-demo'
+import { SaleChangeActions, saleChangeAvailable } from './sale-change-actions'
 import { SwitchJob } from './switch-job'
+import { TrackingBreadcrumb } from './tracking-breadcrumb'
 import { TrackingSkeleton } from './tracking-skeleton'
 import { useTrackingPage } from './use-tracking-page'
 import { WatchSummary } from './watch-summary'
@@ -28,37 +26,26 @@ export function TrackingPage({ job, setJob, requestCode, signIn, openDemo, switc
   const [switching, setSwitching] = useState(false)
 
   if (!job) return <TrackingSkeleton />
-  // Beside the history: the job's documents and, in the demo, a request about the sale. A job with neither has no side column.
-  const hasSideColumn = documentsOf(job).length > 0 || (isDemoMode && canRequestDemoSaleChange(job))
 
   return (
     <div className="relative isolate pt-6 pb-20 md:pt-8">
-      {/* The homepage's white satin and watermark stars, down to the footer; the panels on it are the same glass as its cards. */}
+      {/* The homepage's white satin and watermark stars, down to the footer; the panels on it look like its glass cards. */}
       <StarBackdrop />
       <div className="container-page space-y-6 md:space-y-8">
         {/*
-          One row: where you are, and the way to another job. On phones the home crumb goes (the logo leads home),
-          so the row still fits; while the tracking code field is open it covers the row below lg, and the
-          breadcrumb fades out under it.
+          One row: where you are, ending in this job's Tracking code, and the way to another job. While the
+          tracking code field is open it covers the row below lg, and the breadcrumb fades out under it.
         */}
         <header className="relative flex items-center justify-between gap-x-3 sm:gap-x-4">
           {/* No visible title: the breadcrumb and the watch's name say where you are; screen readers still get one. */}
           <h1 className="sr-only">ติดตามฝากขาย {job.trackingCode}</h1>
-          <nav
-            aria-label="breadcrumb"
+          <TrackingBreadcrumb
+            trackingCode={job.trackingCode}
             // Timed like the switch button: out fast as the field opens, back after it has folded.
             className={cn(
               switching ? 'transition-[opacity,visibility] duration-100 max-lg:invisible max-lg:opacity-0' : 'transition-opacity delay-200 duration-200',
             )}
-          >
-            <ol className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground sm:text-sm">
-              <li className="max-sm:hidden"><Link to="/" className="hover:text-foreground">หน้าแรก</Link></li>
-              <li aria-hidden="true" className="max-sm:hidden"><ChevronRight size={14} /></li>
-              <li><Link to="/#tracking-form" className="hover:text-foreground">ค้นหาฝากขาย</Link></li>
-              <li aria-hidden="true"><ChevronRight size={14} /></li>
-              <li aria-current="page" className="text-foreground">ติดตามฝากขาย</li>
-            </ol>
-          </nav>
+          />
           <SwitchJob
             currentCode={job.trackingCode}
             ownerEmail={job.ownerEmailMasked}
@@ -84,30 +71,23 @@ export function TrackingPage({ job, setJob, requestCode, signIn, openDemo, switc
         <WatchSummary job={job} busy={page.busy} refreshing={page.refreshing} onRefresh={() => void page.refresh()} />
 
         {/*
-          The history takes the wide column from lg, with the documents beside it and as tall; below that they
-          stack, history first. A request about the sale, where one can be made, follows the documents.
-          With neither, the history takes the whole row.
+          The history takes the whole row; each step carries its own documents. In its head, demo only and only
+          while the sample can still ask for a change to its sale, are the two requests about the sale.
         */}
-        <div className={cn('grid gap-6 md:gap-8', hasSideColumn && 'lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]')}>
-          <JobTimeline job={job} />
-          {hasSideColumn && (
-            <div className="flex min-w-0 flex-col gap-6 md:gap-8">
-              <JobDocuments
-                className="lg:flex-1"
-                job={job}
-                busy={page.busy}
-                openingId={page.openingId}
-                onOpenEvidence={(attachment, event, opener) => void page.openEvidence(attachment, event, opener)}
-              />
-              <SaleChangeActions
-                // Opening the same demo again starts a fresh session, even though its tracking code stays the same.
-                key={`${job.trackingCode}:${trackingAdapter.currentSession()?.expiresAt ?? ''}`}
-                job={job}
-                onSessionExpired={() => signOut(true)}
-              />
-            </div>
+        <JobTimeline
+          job={job}
+          busy={page.busy}
+          openingId={page.openingId}
+          onOpenEvidence={(attachment, event, opener) => void page.openEvidence(attachment, event, opener)}
+          actions={saleChangeAvailable(job) && (
+            <SaleChangeActions
+              // Opening the same demo again starts a fresh session, even though its tracking code stays the same.
+              key={`${job.trackingCode}:${trackingAdapter.currentSession()?.expiresAt ?? ''}`}
+              job={job}
+              onSessionExpired={() => signOut(true)}
+            />
           )}
-        </div>
+        />
 
         {job.demoScenario && (
           <DemoControls

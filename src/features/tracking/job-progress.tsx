@@ -14,21 +14,22 @@ interface JobProgressProps {
   className?: string
 }
 
-/** One stage of the line: gold once done, dashed where the job skipped it, half navy while under way. */
+/** One stage of the line: gold once done, dashed where the job skipped it, pale gold with a light running along it while under way. */
 const BAR: Record<StageState, string> = {
   DONE: 'bg-linear-to-r from-[#c9aa80] to-gold',
   SKIPPED: 'bg-[repeating-linear-gradient(90deg,#b8946c_0_5px,transparent_5px_9px)]',
-  CURRENT: 'bg-[linear-gradient(90deg,#0f1c32_0_50%,rgb(15_28_50/0.14)_50%_100%)]',
+  CURRENT: 'stage-under-way',
   UPCOMING: 'bg-navy/10',
 }
 
 /**
  * Where the consignment stands, in little room: a ring for how far along the
- * six main stages it is, its status in words with what last happened, the
- * stages as one segmented line, and under the line the stage it is at and
- * the one after. It shows no heading of its own: it sits under the watch's
- * details, in their card. Screen readers get the heading and every stage
- * with its state.
+ * six main stages it is, its status in words, the stages as one segmented
+ * line, and under the line the stage it is at and the one after. What each
+ * event says happened is left to the history; only the ERP's reason for a
+ * job that needs a second look is shown under the status. It shows no
+ * heading of its own: it sits under the watch's details, in their card.
+ * Screen readers get the heading and every stage with its state.
  */
 export function JobProgress({ job, busy, refreshing, onRefresh, className }: JobProgressProps) {
   const returned = job.currentStatus === 'RETURNED'
@@ -36,8 +37,6 @@ export function JobProgress({ job, busy, refreshing, onRefresh, className }: Job
   const needsAttention = returned || job.statusReason !== null
   const correctedIds = new Set(job.timeline.flatMap((event) => event.correctsEventIds))
   const standing = job.timeline.filter((event) => !correctedIds.has(event.eventId))
-  // Without a reason, the line under the status is what the newest standing event says happened.
-  const note = job.statusReason ?? standing.at(-1)?.description
   const finishedAt = (key: StageKey) => standing.filter((event) => event.stage === key).at(-1)?.occurredAt
   const { reachedIndex, next } = stageProgress(job)
   const reached = job.milestones[reachedIndex]!
@@ -67,8 +66,8 @@ export function JobProgress({ job, busy, refreshing, onRefresh, className }: Job
             />
             <p id="current-status" className="font-heading text-lg leading-snug font-semibold sm:text-xl sm:leading-snug">{job.statusLabel}</p>
           </div>
-          {note && <p className="mt-0.5 text-[13px] leading-normal text-muted-foreground">{note}</p>}
-          {/* Under the note until xl, where the card is wide enough to put it beside the refresh button. */}
+          {job.statusReason && <p className="mt-0.5 text-[13px] leading-normal text-muted-foreground">{job.statusReason}</p>}
+          {/* Under the status until xl, where the card is wide enough to put it beside the refresh button. */}
           <p className="mt-0.5 text-xs text-muted-foreground tabular-nums xl:hidden">{updated}</p>
         </div>
         <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">

@@ -26,6 +26,13 @@ export function formatDayMonth(value: string) {
   return new Intl.DateTimeFormat('th-TH', { day: 'numeric', month: 'short', timeZone: TIME_ZONE }).format(date)
 }
 
+/** The time of day alone, such as "13:45", where the day is given nearby. */
+export function formatTime(value: string) {
+  const date = parseDate(value)
+  if (!date) return NOT_SPECIFIED
+  return new Intl.DateTimeFormat('th-TH', { hour: '2-digit', minute: '2-digit', timeZone: TIME_ZONE }).format(date)
+}
+
 /** Long Thai date and time used inside evidence documents. */
 export function formatLongDateTime(value: string) {
   const date = parseDate(value)
