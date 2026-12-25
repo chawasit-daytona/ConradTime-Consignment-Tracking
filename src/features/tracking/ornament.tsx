@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils'
 
-/** A short gold rule, a diamond and a hairline: the divider under the tracking page's headings. Bronze on the satin, pale gold in a navy panel. */
+/** A short bronze rule, a diamond and a hairline: the divider under the history's heading on the tracking page. */
 export function Ornament({ className }: { className?: string }) {
   return (
     <div aria-hidden="true" className={cn('flex items-center gap-3', className)}>

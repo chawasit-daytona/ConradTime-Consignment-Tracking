@@ -11,7 +11,6 @@ const copy = defineCopy({
 })
 
 export const Dialog = DialogPrimitive.Root
-export const DialogTrigger = DialogPrimitive.Trigger
 export const DialogPortal = DialogPrimitive.Portal
 export const DialogClose = DialogPrimitive.Close
 
@@ -37,8 +36,8 @@ export const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   DialogContentProps
 >(({ className, children, showCloseButton = true, onOpenAutoFocus, onCloseAutoFocus, ...props }, ref) => {
-  // Radix returns focus to a <DialogTrigger>. Dialogs opened from code have none,
-  // so remember what was focused when the dialog opened and return focus there.
+  // Radix returns focus to a dialog's trigger element. The dialogs here are opened from code and have
+  // none, so remember what was focused when the dialog opened and return focus there.
   const openerRef = React.useRef<HTMLElement | null>(null)
   const closeLabel = useCopy(copy).close
 

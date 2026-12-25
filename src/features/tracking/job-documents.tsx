@@ -4,19 +4,18 @@ import { evidenceActionLabel, evidenceIcon } from '@/features/evidence/evidence-
 import { cn } from '@/lib/utils'
 import type { TrackingAttachment, TrackingEvent, TrackingJob } from '@/types/tracking'
 
-export type DocumentEntry =
+type DocumentEntry =
   | { attachment: TrackingAttachment; event: TrackingEvent | null }
   | { listingUrl: string; event: TrackingEvent }
 
 /**
- * Everything of the job that opens, newest first: every file with the event
- * it belongs to (one no event points at comes last), and the listing the ERP
- * sends (only when its domain is one the shop allows), under the latest
- * LISTED step that nothing has corrected. A listing whose every LISTED step
- * was corrected is left out.
+ * Everything of the job that opens: every file with the event it belongs to
+ * (null for one no event points at), and the listing the ERP sends (only
+ * when its domain is one the shop allows), under the latest LISTED step that
+ * nothing has corrected. A listing whose every LISTED step was corrected is
+ * left out.
  */
 export function documentsOf(job: TrackingJob): DocumentEntry[] {
-  const position = (event: TrackingEvent | null) => (event ? job.timeline.indexOf(event) : -1)
   const entries: DocumentEntry[] = job.attachments.map((attachment) => ({
     attachment,
     event: job.timeline.find((event) => event.attachmentIds.includes(attachment.attachmentId))
@@ -28,7 +27,7 @@ export function documentsOf(job: TrackingJob): DocumentEntry[] {
     const listed = job.timeline.filter((event) => event.type === 'LISTED' && !correctedIds.has(event.eventId)).at(-1)
     if (listed) entries.push({ listingUrl: job.listing.url, event: listed })
   }
-  return entries.sort((a, b) => position(b.event) - position(a.event))
+  return entries
 }
 
 /** What every link looks like: a small pill, a full finger tall on phones. */

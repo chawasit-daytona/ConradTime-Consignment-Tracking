@@ -45,7 +45,6 @@ export function saleChangeAvailable(job: TrackingJob): boolean {
 interface SaleChangeActionsProps {
   job: TrackingJob
   onSessionExpired: () => void
-  className?: string
 }
 
 /**
@@ -59,7 +58,7 @@ interface SaleChangeActionsProps {
  * Demo requests are separate from the ERP snapshot: no price, status or
  * financial data is changed, and nothing here may claim it reached staff.
  */
-export function SaleChangeActions({ job, onSessionExpired, className }: SaleChangeActionsProps) {
+export function SaleChangeActions({ job, onSessionExpired }: SaleChangeActionsProps) {
   const id = useId()
   const store = useMemo(() => createDemoSaleChangeStore(tabSessionStorage(), () => trackingAdapter.currentSession()), [])
   const [pending, setPending] = useState<DemoSaleChangeRequest | null>(() => job.isDemo ? store.get(job.trackingCode) : null)
@@ -141,7 +140,7 @@ export function SaleChangeActions({ job, onSessionExpired, className }: SaleChan
         <div
           role="group"
           aria-label="คำขอปรับแผนการขาย"
-          className={cn('flex h-[46px] w-full items-center rounded-full border border-gold/40 bg-gold/10 text-bronze md:h-10 md:w-auto', className)}
+          className="flex h-[46px] w-full items-center rounded-full border border-gold/40 bg-gold/10 text-bronze md:h-10 md:w-auto"
         >
           {/* Two short lines until md, where the row has room for them as one. */}
           <p className="flex min-w-0 flex-1 items-center gap-2 ps-3.5 pe-2 text-[13px] leading-tight font-medium md:pe-3 md:text-[13.5px]">
@@ -166,7 +165,7 @@ export function SaleChangeActions({ job, onSessionExpired, className }: SaleChan
         <div
           role="group"
           aria-label="ปรับแผนการขาย"
-          className={cn('flex h-[46px] w-full items-center rounded-full bg-navy text-white shadow-[0_10px_20px_-12px_rgb(15_28_50/0.7)] md:h-10 md:w-auto', className)}
+          className="flex h-[46px] w-full items-center rounded-full bg-navy text-white shadow-[0_10px_20px_-12px_rgb(15_28_50/0.7)] md:h-10 md:w-auto"
         >
           <button type="button" className={cn(half, 'rounded-l-full')} disabled={askingPrice === null} onClick={(event) => openRequest('REDUCE_PRICE', event.currentTarget)}>
             <Tag size={16} className="shrink-0 text-gold-light" aria-hidden="true" /> ปรับราคา

@@ -12,7 +12,7 @@ export interface SelectedEvidence {
   attachment: TrackingAttachment
   /** The event the file belongs to; null for one no event points at. */
   event: TrackingEvent | null
-  /** The documents panel button that opened the evidence; focus returns to it. */
+  /** The link in the history that opened the evidence; focus returns to it. */
   opener: HTMLElement
 }
 

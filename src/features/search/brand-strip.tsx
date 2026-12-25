@@ -1,4 +1,5 @@
-import { logoHeight, watchBrands } from '@/data/watch-brands'
+import { BrandLogo } from '@/components/brand-logo'
+import { watchBrands } from '@/data/watch-brands'
 import { defineCopy, useCopy } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
@@ -22,16 +23,7 @@ function BrandList({ hidden = false }: { hidden?: boolean }) {
     >
       {watchBrands.map((brand) => (
         <li key={brand.file} className="flex shrink-0 items-center">
-          <img
-            src={`/brands/${brand.file}.png`}
-            alt={hidden ? '' : brand.name}
-            width={brand.width}
-            height={brand.height}
-            loading="lazy"
-            draggable={false}
-            style={{ height: `calc(${logoHeight(brand, LOGO_AREA_PX)}px * var(--logo-scale))` }}
-            className="w-auto select-none"
-          />
+          <BrandLogo brand={brand} area={LOGO_AREA_PX} alt={hidden ? '' : brand.name} loading="lazy" />
         </li>
       ))}
     </ul>

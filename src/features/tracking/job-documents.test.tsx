@@ -18,12 +18,9 @@ const fileButtons = (html: string) => html.match(/<button [^>]*aria-haspopup="di
 const rows = (html: string) => html.split('<time').slice(1)
 
 describe('documents of a job', () => {
-  it('lists every file once, newest event first', () => {
+  it('lists every file once', () => {
     const job = getDemoJobFixture('settled')
-    const entries = documentsOf(job)
-    expect(entries).toHaveLength(job.attachments.length)
-    const positions = entries.map((entry) => (entry.event ? job.timeline.indexOf(entry.event) : -1))
-    expect(positions).toEqual([...positions].sort((a, b) => b - a))
+    expect(documentsOf(job)).toHaveLength(job.attachments.length)
   })
 
   it('shows each file under the step it belongs to', () => {
@@ -40,7 +37,7 @@ describe('documents of a job', () => {
     const base = getDemoJobFixture('listed')
     const loose = { ...base.attachments[0]!, attachmentId: 'att_loose', eventId: null, name: 'loose.pdf' }
     const job: TrackingJob = { ...base, attachments: [loose, ...base.attachments] }
-    expect(documentsOf(job).at(-1)).toEqual({ attachment: loose, event: null })
+    expect(documentsOf(job)).toContainEqual({ attachment: loose, event: null })
     const html = render(job)
     expect(fileButtons(html)).toHaveLength(job.attachments.length)
     expect(html.indexOf('เอกสารอื่น')).toBeGreaterThan(html.lastIndexOf('<time'))

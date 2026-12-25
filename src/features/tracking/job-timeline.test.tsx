@@ -6,12 +6,11 @@ import { formatShortDate, formatTime } from '@/lib/format'
 import type { TrackingJob } from '@/types/tracking'
 
 import { JobTimeline } from './job-timeline'
+import { visibleText } from './test-markup'
 
 const render = (job: TrackingJob) =>
   renderToStaticMarkup(<JobTimeline job={job} busy={false} openingId={null} onOpenEvidence={() => {}} />)
 
-/** The text a person reads: tags out, spaces evened. */
-const visibleText = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
 /** The day blocks, newest first: each runs from its heading to the next day's. */
 const days = (html: string) => html.split('<h3').slice(1)
 const headingOf = (day: string) => visibleText(day.slice(day.indexOf('>') + 1, day.indexOf('</h3>'))).trim()

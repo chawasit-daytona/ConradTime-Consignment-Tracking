@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { ChevronDown } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
-import { formatShortDate, formatTime } from '@/lib/format'
+import { formatShortDate, formatTime, shortDateParts } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { TrackingAttachment, TrackingEvent, TrackingJob } from '@/types/tracking'
 import { DocumentLinks, documentsOf } from './job-documents'
@@ -13,9 +13,10 @@ import { stageLabels, stageNumerals } from './stages'
 /** Events phones show before the rest is asked for. */
 const EVENTS_ON_PHONES = 5
 
-/** One day of the history: its date as the page writes it, and its events with their place in the whole list. */
+/** One day of the history: its date as the page writes it, the same in two pieces (null when it cannot be read), and its events with their place in the whole list. */
 interface Day {
   date: string
+  parts: ReturnType<typeof shortDateParts>
   events: { event: TrackingEvent; index: number }[]
 }
 
@@ -26,7 +27,7 @@ function byDay(events: TrackingEvent[]): Day[] {
     const date = formatShortDate(event.occurredAt)
     const day = days.at(-1)
     if (day?.date === date) day.events.push({ event, index })
-    else days.push({ date, events: [{ event, index }] })
+    else days.push({ date, parts: shortDateParts(event.occurredAt), events: [{ event, index }] })
   })
   return days
 }
@@ -38,7 +39,6 @@ interface JobTimelineProps {
   onOpenEvidence: (attachment: TrackingAttachment, event: TrackingEvent | null, opener: HTMLElement) => void
   /** What can be asked about the job, for the end of the heading's row. */
   actions?: ReactNode
-  className?: string
 }
 
 /**
@@ -59,7 +59,7 @@ interface JobTimelineProps {
  * actions, they take that end from md and the number moves up beside the
  * heading; below md they have a row of their own under it.
  */
-export function JobTimeline({ job, busy, openingId, onOpenEvidence, actions, className }: JobTimelineProps) {
+export function JobTimeline({ job, busy, openingId, onOpenEvidence, actions }: JobTimelineProps) {
   const [showAll, setShowAll] = useState(false)
   const correctedIds = new Set(job.timeline.flatMap((event) => event.correctsEventIds))
   const events = [...job.timeline].reverse()
@@ -72,7 +72,7 @@ export function JobTimeline({ job, busy, openingId, onOpenEvidence, actions, cla
   const later = (index: number) => !showAll && index >= EVENTS_ON_PHONES && 'max-sm:hidden'
 
   return (
-    <section aria-labelledby="history" className={cn('panel-glass px-5 pt-5.5 pb-4 sm:px-8 sm:pt-7', className)}>
+    <section aria-labelledby="history" className="panel-glass px-5 pt-5.5 pb-4 sm:px-8 sm:pt-7">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div className={cn('flex w-full flex-wrap items-baseline justify-between gap-x-3.5', actions && 'md:w-auto md:justify-start')}>
           <h2 id="history" className="text-[22px] leading-snug font-medium sm:text-2xl">ประวัติทั้งหมด</h2>
@@ -95,7 +95,7 @@ export function JobTimeline({ job, busy, openingId, onOpenEvidence, actions, cla
               later(day.events[0]!.index),
             )}
           >
-            <DayHeading date={day.date} />
+            <DayHeading day={day} />
             <ol className="flex flex-col gap-3 md:gap-3.5">
               {day.events.map(({ event, index }) => {
                 const isCorrection = event.correctsEventIds.length > 0
@@ -177,16 +177,14 @@ export function JobTimeline({ job, busy, openingId, onOpenEvidence, actions, cla
  * and year small beside it. A date that could not be read has no number to
  * set large, and stays small.
  */
-function DayHeading({ date }: { date: string }) {
-  const [number, ...rest] = date.split(' ')
-  const numbered = rest.length > 0
+function DayHeading({ day: { date, parts } }: { day: Day }) {
   return (
     <h3 className="mb-2.5 flex items-baseline gap-x-1 font-sans text-[13px] leading-normal font-semibold whitespace-nowrap md:mb-0 md:gap-x-2 md:font-normal">
-      <span className={cn('tabular-nums', numbered && 'md:font-display md:text-[40px] md:leading-[0.9] md:font-medium md:lining-nums')}>{number}</span>
-      {numbered && (
+      <span className={cn('tabular-nums', parts && 'md:font-display md:text-[40px] md:leading-[0.9] md:font-medium md:lining-nums')}>{parts?.day ?? date}</span>
+      {parts && (
         <>
           {' '}
-          <span className="tabular-nums md:text-xs md:text-muted-foreground">{rest.join(' ')}</span>
+          <span className="tabular-nums md:text-xs md:text-muted-foreground">{parts.rest}</span>
         </>
       )}
       <span aria-hidden="true" className="ml-1.5 h-px flex-1 self-center bg-black/8 md:hidden" />

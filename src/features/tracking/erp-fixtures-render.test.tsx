@@ -6,6 +6,7 @@ import { toTrackingJob } from '@/data/http-tracking-adapter'
 import type { TrackingProjection } from '@/types/tracking'
 
 import { JobTimeline } from './job-timeline'
+import { visibleText } from './test-markup'
 import { TrackingBreadcrumb } from './tracking-breadcrumb'
 import { WatchSummary } from './watch-summary'
 
@@ -13,10 +14,6 @@ import { WatchSummary } from './watch-summary'
 // a real job: no demo wording, no sample files.
 const answers = import.meta.glob<{ projection: TrackingProjection }>('../../../fixtures/erp/*.json', { eager: true, import: 'default' })
 const jobs = Object.entries(answers).map(([file, answer]) => [file.replace(/^.*\/|\.json$/g, ''), toTrackingJob(answer.projection)] as const)
-
-/** The text a person reads: tags out, entities back. */
-const visibleText = (html: string) =>
-  html.replace(/<[^>]+>/g, ' ').replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ')
 
 describe('the tracking page parts with what the ERP sends', () => {
   it('has all seven scenarios to show', () => {

@@ -105,7 +105,7 @@ export function WatchPhotos({ images, alt, className }: WatchPhotosProps) {
 }
 
 /** A print's place on the table: its left and top edges and its width as shares of the table's own, and its turn in degrees. */
-export interface TablePlace {
+interface TablePlace {
   left: number
   top: number
   width: number
@@ -113,7 +113,7 @@ export interface TablePlace {
 }
 
 /** A table for some prints: its shape (width over height) and where each print lies on it. */
-export interface Table {
+interface Table {
   shape: number
   places: TablePlace[]
 }

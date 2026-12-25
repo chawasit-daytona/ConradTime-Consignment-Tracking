@@ -6,7 +6,6 @@ import { EvidenceDialog } from '@/features/evidence/evidence-dialog'
 import { StarBackdrop } from '@/features/search/star-backdrop'
 import { trackingAdapter } from '@/data'
 import type { TrackingSessionState } from '@/hooks/use-tracking-session'
-import { cn } from '@/lib/utils'
 import { DemoControls } from './demo-controls'
 import { JobTimeline } from './job-timeline'
 import { SaleChangeActions, saleChangeAvailable } from './sale-change-actions'
@@ -42,9 +41,7 @@ export function TrackingPage({ job, setJob, requestCode, signIn, openDemo, switc
           <TrackingBreadcrumb
             trackingCode={job.trackingCode}
             // Timed like the switch button: out fast as the field opens, back after it has folded.
-            className={cn(
-              switching ? 'transition-[opacity,visibility] duration-100 max-lg:invisible max-lg:opacity-0' : 'transition-opacity delay-200 duration-200',
-            )}
+            className={switching ? 'transition-[opacity,visibility] duration-100 max-lg:invisible max-lg:opacity-0' : 'transition-opacity delay-200 duration-200'}
           />
           <SwitchJob
             currentCode={job.trackingCode}

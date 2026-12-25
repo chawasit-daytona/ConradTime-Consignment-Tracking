@@ -35,7 +35,6 @@
 
   --navy: #0f1c32;
   --navy-deep: #091222;
-  --navy-soft: #1f2d45;
   --gold: #9d7b5c;
   --gold-light: #e3d4b0;
   --sand: #d1bdac;
@@ -79,7 +78,6 @@
   --color-ring: var(--ring);
   --color-navy: var(--navy);
   --color-navy-deep: var(--navy-deep);
-  --color-navy-soft: var(--navy-soft);
   --color-gold: var(--gold);
   --color-gold-light: var(--gold-light);
   --color-sand: var(--sand);
@@ -181,11 +179,6 @@
   @apply mx-auto w-full max-w-[1336px] px-4 sm:px-8 lg:px-12;
 }
 
-/* Small uppercase label above headings, as in the brand manual's section titles. */
-@utility eyebrow {
-  @apply flex items-center gap-2.5 text-[11px] font-medium tracking-[0.2em] text-bronze uppercase;
-}
-
 /* Gold gradient for large type on navy (brand "gold on navy"). */
 @utility text-gold-gradient {
   background-image: linear-gradient(100deg, var(--gold) 0%, var(--gold-light) 100%);
@@ -198,14 +191,14 @@
  * inner highlight as classes (bg-white/30, border-black/10,
  * shadow-[inset_0_4px_4px_0_rgb(255_255_255/0.25)]) so they merge with each
  * element's own classes. Browsers without backdrop-filter get a near-opaque
- * white by default; dark surfaces set --glass-fallback to keep their contrast.
+ * white.
  */
 @utility glass {
   -webkit-backdrop-filter: blur(50px);
   backdrop-filter: blur(50px);
 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    background-color: var(--glass-fallback, rgb(255 255 255 / 0.95)) !important;
+    background-color: rgb(255 255 255 / 0.95) !important;
   }
 }
 
@@ -295,10 +288,10 @@
  * At rest it is a pale plate. Held under a pointer or a finger (data-lit) it
  * lifts off the page and leans toward the point, its shadow falls the other
  * way, and a white reflection follows the point across it. The component
- * sets where the point is: --tag-rx and --tag-ry are the lean, --tag-mx and
- * --tag-my the point as shares of the tag, --tag-sx and --tag-sy how far the
- * shadow is pushed. The outer box stays still, so the pointer cannot slide
- * off the plate as it rises. With reduced motion the tag does not lean.
+ * sets only where the point is, --tag-x and --tag-y, as shares of the tag
+ * from 0 to 1; how far the tag leans and its shadow is pushed follow from
+ * those here. The outer box stays still, so the pointer cannot slide off the
+ * plate as it rises. With reduced motion the tag does not lean.
  */
 @layer components {
   .brand-tag {
@@ -310,6 +303,9 @@
     touch-action: pan-y;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
+    /* The point as the reflection's gradients take it; the middle until the component says where. */
+    --tag-px: calc(var(--tag-x, 0.5) * 100%);
+    --tag-py: calc(var(--tag-y, 0.5) * 100%);
   }
 
   .brand-tag-lift {
@@ -341,15 +337,15 @@
     inset: 0;
     border-radius: 11px;
     background:
-      radial-gradient(58px 42px at var(--tag-mx, 50%) var(--tag-my, 50%), rgb(255 255 255 / 0.96), rgb(255 255 255 / 0) 70%),
+      radial-gradient(58px 42px at var(--tag-px) var(--tag-py), rgb(255 255 255 / 0.96), rgb(255 255 255 / 0) 70%),
       linear-gradient(
         112deg,
-        rgb(255 255 255 / 0) calc(var(--tag-mx, 50%) - 30%),
-        rgb(255 255 255 / 0.96) calc(var(--tag-mx, 50%) - 6%),
-        rgb(208 224 250 / 0.75) calc(var(--tag-mx, 50%) + 3%),
-        rgb(255 255 255 / 0) calc(var(--tag-mx, 50%) + 24%)
+        rgb(255 255 255 / 0) calc(var(--tag-px) - 30%),
+        rgb(255 255 255 / 0.96) calc(var(--tag-px) - 6%),
+        rgb(208 224 250 / 0.75) calc(var(--tag-px) + 3%),
+        rgb(255 255 255 / 0) calc(var(--tag-px) + 24%)
       ),
-      radial-gradient(150px 110px at var(--tag-mx, 50%) var(--tag-my, 50%), rgb(15 28 50 / 0) 22%, rgb(15 28 50 / 0.13) 100%);
+      radial-gradient(150px 110px at var(--tag-px) var(--tag-py), rgb(15 28 50 / 0) 22%, rgb(15 28 50 / 0.13) 100%);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.35s ease;
@@ -364,9 +360,11 @@
     background: linear-gradient(135deg, #ffffff 0%, #f1f4f8 100%);
     box-shadow:
       inset 0 2px 2px 0 rgb(255 255 255 / 0.6),
-      calc(var(--tag-sx, 0) * 1px) calc(15px + var(--tag-sy, 0) * 1px) 26px -11px rgb(15 28 50 / 0.5),
+      /* Pushed away from the point: up to 7px to a side and 6px up or down. */
+      calc((0.5 - var(--tag-x, 0.5)) * 14px) calc(15px + (0.5 - var(--tag-y, 0.5)) * 12px) 26px -11px rgb(15 28 50 / 0.5),
       0 3px 8px -3px rgb(15 28 50 / 0.2);
-    transform: perspective(520px) rotateX(var(--tag-rx, 0deg)) rotateY(var(--tag-ry, 0deg));
+    /* Toward the point: up to 16 degrees forward or back and 15 to a side. */
+    transform: perspective(520px) rotateX(calc((0.5 - var(--tag-y, 0.5)) * 32deg)) rotateY(calc((var(--tag-x, 0.5) - 0.5) * 30deg));
     /* Quick while it follows the point, slow when it settles back. */
     transition:
       transform 0.16s ease-out,

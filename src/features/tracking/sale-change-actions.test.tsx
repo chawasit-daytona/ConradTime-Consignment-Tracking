@@ -6,6 +6,7 @@ import { LanguageProvider } from '@/lib/i18n'
 import type { TrackingJob } from '@/types/tracking'
 
 import { SaleChangeActions, saleChangeAvailable } from './sale-change-actions'
+import { visibleText } from './test-markup'
 
 // The closed form still reads the page's language.
 const render = (job: TrackingJob) =>
@@ -13,7 +14,6 @@ const render = (job: TrackingJob) =>
 const buttons = (html: string) => html.match(/<button[^>]*>.*?<\/button>/g) ?? []
 /** The attribute itself: the class names speak of the disabled state too. */
 const SWITCHED_OFF = ' disabled=""'
-const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
 
 describe('the two requests about the sale', () => {
   it('are offered while the sale can still be changed', () => {
@@ -32,7 +32,7 @@ describe('the two requests about the sale', () => {
     const html = render(getDemoJobFixture('listed'))
     expect(html).toContain('role="group"')
     expect(html).toContain('aria-label="ปรับแผนการขาย"')
-    expect(buttons(html).map(words)).toEqual(['ปรับราคา', 'ขายขาด'])
+    expect(buttons(html).map((button) => visibleText(button).trim())).toEqual(['ปรับราคา', 'ขายขาด'])
     expect(html).not.toContain(SWITCHED_OFF)
   })
 
@@ -41,7 +41,7 @@ describe('the two requests about the sale', () => {
     const job: TrackingJob = { ...getDemoJobFixture('listed'), demoScenario: 'selling' }
     expect(saleChangeAvailable(job)).toBe(true)
     const [price, buyout] = buttons(render(job))
-    expect(words(price!)).toBe('ปรับราคา')
+    expect(visibleText(price!).trim()).toBe('ปรับราคา')
     expect(price).toContain(SWITCHED_OFF)
     expect(buyout).not.toContain(SWITCHED_OFF)
   })
