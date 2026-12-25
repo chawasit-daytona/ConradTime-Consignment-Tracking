@@ -8,7 +8,7 @@ import { trackingAdapter } from '@/data'
 import type { TrackingSessionState } from '@/hooks/use-tracking-session'
 import { DemoControls } from './demo-controls'
 import { JobTimeline } from './job-timeline'
-import { SaleChangeActions, saleChangeAvailable } from './sale-change-actions'
+import { SaleChangeActions } from './sale-change-actions'
 import { SwitchJob } from './switch-job'
 import { TrackingBreadcrumb } from './tracking-breadcrumb'
 import { TrackingSkeleton } from './tracking-skeleton'
@@ -76,14 +76,15 @@ export function TrackingPage({ job, setJob, requestCode, signIn, openDemo, switc
           busy={page.busy}
           openingId={page.openingId}
           onOpenEvidence={(attachment, event, opener) => void page.openEvidence(attachment, event, opener)}
-          actions={saleChangeAvailable(job) && (
+          // On every job: one whose sale can no longer be changed has both halves switched off.
+          actions={
             <SaleChangeActions
               // Opening the same demo again starts a fresh session, even though its tracking code stays the same.
               key={`${job.trackingCode}:${trackingAdapter.currentSession()?.expiresAt ?? ''}`}
               job={job}
               onSessionExpired={() => signOut(true)}
             />
-          )}
+          }
         />
 
         {job.demoScenario && (

@@ -20,12 +20,22 @@ describe('the two requests about the sale', () => {
     for (const key of ['listed', 'servicing'] as const) expect(saleChangeAvailable(getDemoJobFixture(key)), key).toBe(true)
   })
 
-  it('are not offered once a buyer has reserved the watch, or after', () => {
+  it('stay in place, both switched off, once a buyer has reserved the watch, or after', () => {
     for (const key of ['selling', 'settled', 'paid', 'returned', 'reversed'] as const) {
       const job = getDemoJobFixture(key)
       expect(saleChangeAvailable(job), key).toBe(false)
-      expect(render(job), key).toBe('')
+      const found = buttons(render(job))
+      expect(found.map((button) => visibleText(button).trim()), key).toEqual(['ปรับราคา', 'ขายขาด'])
+      for (const button of found) expect(button, key).toContain(SWITCHED_OFF)
     }
+  })
+
+  it('are switched off on a job that is not a sample, whatever its status: the live site cannot take a request yet', () => {
+    const job: TrackingJob = { ...getDemoJobFixture('listed'), isDemo: false, demoScenario: null }
+    expect(saleChangeAvailable(job)).toBe(false)
+    const found = buttons(render(job))
+    expect(found).toHaveLength(2)
+    for (const button of found) expect(button).toContain(SWITCHED_OFF)
   })
 
   it('are one group of two buttons: a new price, then an outright sale', () => {

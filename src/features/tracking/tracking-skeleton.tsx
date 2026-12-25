@@ -46,7 +46,11 @@ export function TrackingSkeleton() {
         {/* The history, across the whole row. */}
         <div className="panel-glass px-5 py-6 sm:px-8 sm:py-7">
           <div className="space-y-7 motion-safe:animate-pulse">
-            <div className="h-5 w-40 rounded-md bg-navy/15" />
+            {/* The heading and, at the end of its row from md and under it before, the capsule of the two requests. */}
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+              <div className="h-5 w-40 rounded-md bg-navy/15" />
+              <div className="h-[46px] w-full rounded-full bg-navy/10 md:h-10 md:w-56" />
+            </div>
             {[0, 1, 2, 3, 4].map((row) => (
               <div key={row} className="flex gap-5">
                 <div className="mt-1 h-3 w-28 shrink-0 rounded-full bg-navy/10 max-sm:hidden" />

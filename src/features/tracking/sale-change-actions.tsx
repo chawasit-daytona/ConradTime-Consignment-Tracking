@@ -34,9 +34,10 @@ const shortLabels: Record<SaleChangeKind, string> = {
 const half = 'flex h-full flex-1 cursor-pointer items-center justify-center gap-2 px-5 text-sm font-semibold whitespace-nowrap outline-none transition-colors hover:bg-white/10 focus-visible:ring-[3px] focus-visible:ring-ring/60 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-transparent'
 
 /**
- * Whether a job has these requests to offer: the demo only, and only while
+ * Whether a job's two requests can be made: the demo only, and only while
  * its sale can still be changed. The live API has no request endpoint or
- * asking-price field yet.
+ * asking-price field yet. Where they cannot be made the capsule still
+ * shows, with both halves switched off.
  */
 export function saleChangeAvailable(job: TrackingJob): boolean {
   return isDemoMode && canRequestDemoSaleChange(job)
@@ -55,6 +56,11 @@ interface SaleChangeActionsProps {
  * wide as its row until md, where it takes the width of its words; the waiting
  * capsule says its two facts on two lines until then, so neither is cut short.
  *
+ * The capsule is on every job, so the head of the history is the same for
+ * all of them. Where the requests cannot be made (saleChangeAvailable) both
+ * halves are switched off and the capsule lies flat and paler: it says what
+ * an owner may ask for while the sale is open, and opens nothing.
+ *
  * Demo requests are separate from the ERP snapshot: no price, status or
  * financial data is changed, and nothing here may claim it reached staff.
  */
@@ -72,13 +78,12 @@ export function SaleChangeActions({ job, onSessionExpired }: SaleChangeActionsPr
   const noteRef = useRef<HTMLTextAreaElement>(null)
   const openerRef = useRef<HTMLButtonElement | null>(null)
   const pendingButtonRef = useRef<HTMLButtonElement>(null)
+  const available = saleChangeAvailable(job)
   const askingPrice = getDemoAskingPrice(job)
   const priceId = `${id}-price`
   const priceHintId = `${id}-price-hint`
   const noteId = `${id}-note`
   const errorId = `${id}-error`
-
-  if (!saleChangeAvailable(job)) return null
 
   const openRequest = (nextKind: SaleChangeKind, opener: HTMLButtonElement) => {
     if (!trackingAdapter.currentSession()) {
@@ -165,13 +170,16 @@ export function SaleChangeActions({ job, onSessionExpired }: SaleChangeActionsPr
         <div
           role="group"
           aria-label="ปรับแผนการขาย"
-          className="flex h-[46px] w-full items-center rounded-full bg-navy text-white shadow-[0_10px_20px_-12px_rgb(15_28_50/0.7)] md:h-10 md:w-auto"
+          className={cn(
+            'flex h-[46px] w-full items-center rounded-full text-white md:h-10 md:w-auto',
+            available ? 'bg-navy shadow-[0_10px_20px_-12px_rgb(15_28_50/0.7)]' : 'bg-navy/55',
+          )}
         >
-          <button type="button" className={cn(half, 'rounded-l-full')} disabled={askingPrice === null} onClick={(event) => openRequest('REDUCE_PRICE', event.currentTarget)}>
+          <button type="button" className={cn(half, 'rounded-l-full')} disabled={!available || askingPrice === null} onClick={(event) => openRequest('REDUCE_PRICE', event.currentTarget)}>
             <Tag size={16} className="shrink-0 text-gold-light" aria-hidden="true" /> ปรับราคา
           </button>
           <span aria-hidden="true" className="h-[18px] w-px shrink-0 bg-white/25" />
-          <button type="button" className={cn(half, 'rounded-r-full')} onClick={(event) => openRequest('BUYOUT', event.currentTarget)}>
+          <button type="button" className={cn(half, 'rounded-r-full')} disabled={!available} onClick={(event) => openRequest('BUYOUT', event.currentTarget)}>
             <Banknote size={16} className="shrink-0 text-gold-light" aria-hidden="true" /> ขายขาด
           </button>
         </div>
